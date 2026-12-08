@@ -210,125 +210,29 @@
         outline: 2px solid var(--ink);
         outline-offset: 2px;
       }
-      fieldset,
-      dl,
-      dd {
-        margin: 0;
-      }
-      h1,
-      h2,
-      h3 {
-        font-family: var(--serif);
-        font-weight: 400;
-        line-height: 1.12;
-        letter-spacing: -0.045em;
-      }
-      h1 {
-        font-size: clamp(3.25rem, 7vw, 6rem);
-      }
-      h1 em {
-        color: var(--blue);
-      }
-      h2 {
-        font-size: clamp(2rem, 4vw, 3.1rem);
-        margin: 0 0 16px;
-      }
-      h3 {
-        font-size: 1.5rem;
-        margin: 24px 0 6px;
-      }
-      .intro {
-        padding: clamp(38px, 6vw, 76px) 0 24px;
-      }
-      .intro p {
-        max-width: 60ch;
-        font-size: 1.13rem;
-        color: var(--sub);
-        margin: 16px 0 10px;
-      }
-      .intro nav {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 22px;
-      }
-      .intro nav a {
-        font-weight: 600;
-      }
-      section {
-        padding: 34px 0;
-        border-top: 1px solid var(--line);
-        scroll-margin-top: 16px;
-      }
-      section > p {
-        max-width: 72ch;
-        color: var(--sub);
-      }
-      section a {
-        font-weight: 550;
-      }
-      .demo {
-        background: var(--panel);
-        border: 1px solid var(--line);
-        padding: clamp(13px, 3vw, 27px);
-        margin: 20px 0 0;
-      }
-      .demoTop h3 {
-        margin: 0;
-      }
-      .demoTop small {
-        font-family: var(--mono);
-        color: var(--sub);
-      }
-      .map {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
-        gap: 5px;
-        margin: 18px 0;
-      }
-      .map button {
-        min-height: 72px;
-        padding: 4px;
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 3px;
-        border: 0;
-        border-radius: 3px;
-      }
-      .map button span {
-        font-size: 0.83rem;
-      }
-      .map button strong {
-        font: 600 1.35rem/1.2 var(--mono);
-      }
-      .map button[aria-pressed="true"] {
-        outline: 2px solid var(--ink);
-        outline-offset: 2px;
-      }
       .lv0 {
         background: var(--level0);
-        color: #172a44;
+        color: light-dark(#172a44, #eff4fc);
       }
       .lv1 {
         background: var(--level1);
-        color: #172a44;
+        color: light-dark(#172a44, #eff4fc);
       }
       .lv2 {
         background: var(--level2);
-        color: #172a44;
+        color: light-dark(#172a44, #eff4fc);
       }
       .lv3 {
         background: var(--level3);
-        color: #fff;
+        color: light-dark(white, #112137);
       }
       .lv4 {
         background: var(--level4);
-        color: #fff;
+        color: light-dark(white, #112137);
       }
       .lv5 {
         background: var(--level5);
-        color: white;
+        color: light-dark(white, #112137);
       }
       fieldset {
         border: 0;
