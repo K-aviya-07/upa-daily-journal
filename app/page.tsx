@@ -190,7 +190,10 @@ export default function App() {
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
   }, [menu]);
-  if (welcome) return <Welcome />;
+  if (welcome)
+    return (
+      <Welcome day={day ? today : ""} onOpenToday={() => setDay(dateKey())} />
+    );
   if (!day) return <div className="boot">Opening UPA…</div>;
   const dayEvents = events.get(day),
     tasks = j.tasks.filter((t) => scheduled(t.schedule, t.date, day)),

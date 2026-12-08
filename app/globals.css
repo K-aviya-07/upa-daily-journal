@@ -1,12 +1,12 @@
 :root {
-  --paper: #fbf9f4;
-  --side: #302d2a;
-  --ink: #292623;
-  --sub: #58534e;
-  --line: #d8d2c9;
-  --accent: #873d2d;
-  --soft: #f1e7d9;
-  --white: #fffdf9;
+  --paper: #f6f8fb;
+  --side: #172b48;
+  --ink: #172a44;
+  --sub: #4b5e74;
+  --line: #c8d2dd;
+  --accent: #244fc1;
+  --soft: #e2ebfb;
+  --white: #ffffff;
   --mono: ui-monospace, Consolas, monospace;
   color: var(--ink);
   background: var(--paper);
@@ -48,8 +48,8 @@ button {
   font-weight: 560;
 }
 button:hover {
-  background: #f1eae2;
-  border-color: #a69a91;
+  background: var(--hover);
+  border-color: var(--edge);
 }
 button:disabled {
   opacity: 0.58;
@@ -61,7 +61,7 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 summary:focus-visible {
-  outline: 2px solid #205d85;
+  outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
 .primary {
@@ -70,7 +70,7 @@ summary:focus-visible {
   color: white;
 }
 .primary:hover {
-  background: #672c21;
+  background: var(--accent-hover);
   color: white;
 }
 input:not([type="checkbox"]),
@@ -93,7 +93,7 @@ textarea {
 select {
   appearance: none;
   padding-right: 29px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%23465349' stroke-width='1.5'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='m1 1 5 5 5-5' fill='none' stroke='%234b5e74' stroke-width='1.5'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 10px center;
 }
@@ -202,12 +202,12 @@ aside {
   background: transparent;
   min-height: 43px;
   padding: 0 13px;
-  color: #e4ded6;
+  color: #dce7f5;
   font-size: 0.95rem;
 }
 .navItem.active {
-  background: #51453d;
-  color: #fffaf4;
+  background: #30496d;
+  color: #f4f8ff;
   font-weight: 650;
 }
 .navItem svg {
@@ -249,7 +249,7 @@ aside {
   font-weight: 550;
 }
 .crumb span {
-  color: #78716a;
+  color: var(--sub);
 }
 .topbar .primary {
   min-height: 34px;
@@ -345,7 +345,7 @@ main {
   font-weight: 600;
 }
 .weekBand button.selected {
-  background: #efe2d7;
+  background: var(--soft);
   border-bottom: 2px solid var(--accent);
 }
 .weekBand i {
@@ -366,7 +366,7 @@ main {
   padding: 18px 21px;
 }
 .heatPanel {
-  background: #f7f3eb;
+  background: var(--white);
 }
 .inlineTitle {
   gap: 10px;
@@ -440,23 +440,23 @@ main {
   color: var(--ink);
 }
 .l0 {
-  background: #e2ded7;
+  background: var(--level0);
 }
 .l1 {
-  background: #d5b99e;
+  background: var(--level1);
 }
 .l2 {
-  background: #bb8463;
+  background: var(--level2);
 }
 .l3 {
-  background: #95573e;
+  background: var(--level3);
 }
 .l4 {
-  background: #6a3a2d;
+  background: var(--level4);
 }
 .cell.future {
   background: transparent;
-  border: 1px solid #bcb5a9;
+  border: 1px solid var(--edge);
 }
 .cell.current {
   outline: 1.5px solid var(--accent);
@@ -475,14 +475,14 @@ main {
 }
 .cell:hover {
   outline: 2px solid var(--accent);
-  background: #ecd6c3;
+  background: var(--soft);
 }
 .heatFoot {
   font-size: 0.8rem;
   color: var(--sub);
   margin-top: 9px;
   padding-top: 12px;
-  border-top: 1px solid #d7d0c4;
+  border-top: 1px solid var(--line);
   flex-wrap: wrap;
 }
 .legend {
@@ -538,7 +538,7 @@ main {
   gap: 8px;
 }
 .empty > svg {
-  color: #7e6d60;
+  color: var(--sub);
   width: 23px;
   margin-bottom: 4px;
 }
@@ -718,7 +718,7 @@ main {
   max-width: 100%;
 }
 .danger {
-  color: #873a31;
+  color: var(--danger);
 }
 .boot {
   padding: 40px;
@@ -737,7 +737,7 @@ dialog {
   max-width: calc(100vw - 24px);
   width: 550px;
   max-height: 90dvh;
-  border: 1px solid #aaa198;
+  border: 1px solid var(--edge);
   border-radius: 8px;
   background: var(--paper);
   color: var(--ink);
@@ -745,7 +745,7 @@ dialog {
   overscroll-behavior: contain;
 }
 dialog::backdrop {
-  background: #15271965;
+  background: #11254065;
 }
 .modalHead {
   display: flex;
@@ -827,7 +827,7 @@ summary {
   z-index: 9;
 }
 [role="alert"] {
-  color: #773a23;
+  color: var(--danger);
 }
 @media (min-width: 1500px) {
   .shell {
@@ -889,7 +889,7 @@ summary {
     display: block;
     position: fixed;
     inset: 0;
-    background: #20332666;
+    background: #11254066;
     border: 0;
     border-radius: 0;
     z-index: 15;
@@ -999,24 +999,24 @@ summary {
   font-size: 112.5%;
 }
 .brand {
-  color: #faf4ec;
+  color: #f4f8ff;
 }
 .brandMark i {
-  background: #e5af89;
+  background: #ffdc73;
 }
 .sidebarNav > small,
 .storage {
-  color: #d2c6b9;
+  color: #c4d3e8;
 }
 .sideFoot .storage {
-  border-top-color: #56504a;
+  border-top-color: #415574;
 }
 aside .navItem:hover {
-  background: #453e38;
-  color: #fffaf4;
+  background: #263e5e;
+  color: #f4f8ff;
 }
 aside .navItem.active {
-  border-left: 3px solid #e5af89;
+  border-left: 3px solid #ffdc73;
   padding-left: 10px;
 }
 .sidebarNav .navItem {
@@ -1058,12 +1058,12 @@ aside .navItem.active {
 }
 .heatPanel {
   background: var(--white);
-  border-top: 2px solid #847364;
+  border-top: 2px solid var(--edge);
   border-radius: 3px;
 }
 .dashboardGrid .panel {
   border: 0;
-  border-top: 1px solid #a99c90;
+  border-top: 1px solid var(--line);
   border-radius: 0;
   background: transparent;
   padding: 16px 0;
@@ -1093,8 +1093,8 @@ aside .navItem.active {
   position: fixed;
   top: -100px;
   left: 12px;
-  background: #fffdf9;
-  color: #292623;
+  background: var(--white);
+  color: var(--ink);
   padding: 12px;
   z-index: 25;
 }
@@ -1127,8 +1127,8 @@ aside .navItem.active {
   background: transparent;
 }
 .segmented button[aria-pressed="true"] {
-  background: #e9dfd2;
-  color: #3e3025;
+  background: var(--soft);
+  color: var(--ink);
 }
 .monthView {
   max-width: 650px;
@@ -1162,7 +1162,7 @@ aside .navItem.active {
   line-height: 1;
 }
 .monthDay.l0 {
-  background: #f1ede6;
+  background: var(--level0);
 }
 .monthDay.l3,
 .monthDay.l4 {
@@ -1175,8 +1175,8 @@ aside .navItem.active {
 }
 .monthDay.future {
   background: transparent;
-  border: 1px dashed #c1b7ab;
-  color: #665e55;
+  border: 1px dashed var(--edge);
+  color: var(--sub);
 }
 .monthDay:hover {
   outline: 2px solid var(--ink);
@@ -1211,16 +1211,16 @@ button:active:not(:disabled) {
 }
 @media (max-width: 760px) {
   .bottomNav {
-    background: #fffdf9;
+    background: var(--white);
   }
   .bottomNav .navItem {
-    color: #4d4741;
+    color: var(--sub);
     min-height: 48px;
     gap: 4px;
   }
   .bottomNav .navItem.active {
-    background: #eee4da;
-    color: #713623;
+    background: var(--soft);
+    color: var(--accent);
   }
   .crumb,
   .topbar button,

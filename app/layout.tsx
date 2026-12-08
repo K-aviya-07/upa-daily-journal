@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import "./edition.css";
+import "./cover.css";
 import { AppearanceProvider } from "@/components/identity";
 export const metadata: Metadata = {
   title: "UPA · Daily journal",

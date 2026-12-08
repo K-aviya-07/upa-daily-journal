@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="The UPA project guide. Explore a master heatmap, learn the journal workflows and run the app locally."
+    />
+    <title>UPA · Project guide</title>
+    <script>
+      try {
+        const appearance = localStorage.getItem("upa-appearance-v1");
+        if (appearance === "dark" || appearance === "light")
+          document.documentElement.dataset.theme = appearance;
+      } catch {
+        /* Restricted storage uses the device theme. */
+      }
+    </script>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --paper: light-dark(#f6f8fb, #101b2b);
+        --panel: light-dark(#fff, #18273a);
+        --ink: light-dark(#172a44, #eff4fc);
+        --sub: light-dark(#4b5e74, #b5c4d7);
+        --line: light-dark(#c8d2dd, #384c64);
+        --blue: light-dark(#244fc1, #a9c6ff);
+        --soft: light-dark(#e2ebfb, #253b58);
+        --level0: light-dark(#e3e9f0, #2a374b);
+        --level1: light-dark(#bed3f1, #364e72);
+        --level2: light-dark(#8dafe2, #45648d);
+        --level3: light-dark(#4c6ea7, #809ed1);
+        --level4: light-dark(#304f87, #adc7ee);
+        --level5: light-dark(#1c335d, #dae8ff);
+        --edge: light-dark(#8495a8, #71859c);
+        --sans: "Segoe UI", Arial, sans-serif;
+        --serif: Georgia, "Times New Roman", serif;
+        --mono: ui-monospace, Consolas, monospace;
+        font: 100%/1.58 var(--sans);
+        background: var(--paper);
+        color: var(--ink);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+      }
+      main,
+      header,
+      footer {
+        max-width: 1040px;
+        width: calc(100% - 48px);
+        margin: auto;
+      }
+      header,
+      footer,
+      .demoTop,
+      .snippetTop {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      header {
+        min-height: 70px;
+        border-bottom: 1px solid var(--line);
+      }
+      a {
+        color: var(--blue);
+        text-underline-offset: 4px;
+      }
+      header a,
+      footer a,
+      nav a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+      }
+      a:focus-visible,
+      button:focus-visible,
+      summary:focus-visible,
+      input:focus-visible {
+        outline: 3px solid var(--blue);
+        outline-offset: 3px;
+      }
+      .brand {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        color: var(--ink);
+        font-weight: 750;
+        letter-spacing: -0.04em;
+        font-size: 1.4rem;
+      }
+      .brand svg {
+        width: 29px;
+        height: 29px;
+        color: var(--blue);
+      }
+      header a {
+        font-weight: 600;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      figure,
+      pre,
+      fieldset,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 400;
+        line-height: 1.12;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: clamp(3.25rem, 7vw, 6rem);
+      }
+      h1 em {
+        color: var(--blue);
+      }
+      h2 {
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        margin: 0 0 16px;
+      }
+      h3 {
+        font-size: 1.5rem;
+        margin: 24px 0 6px;
+      }
+      .intro {
+        padding: clamp(38px, 6vw, 76px) 0 24px;
+      }
+      .intro p {
+        max-width: 60ch;
+        font-size: 1.13rem;
+        color: var(--sub);
+        margin: 16px 0 10px;
+      }
+      .intro nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 22px;
+      }
+      .intro nav a {
+        font-weight: 600;
+      }
+      section {
+        padding: 34px 0;
+        border-top: 1px solid var(--line);
+        scroll-margin-top: 16px;
+      }
+      section > p {
+        max-width: 72ch;
+        color: var(--sub);
+      }
+      section a {
+        font-weight: 550;
+      }
+      .demo {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: clamp(13px, 3vw, 27px);
+        margin: 20px 0 0;
+      }
+      .demoTop h3 {
+        margin: 0;
+      }
+      .demoTop small {
+        font-family: var(--mono);
+        color: var(--sub);
+      }
+      .map {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+        margin: 18px 0;
+      }
+      .map button {
+        min-height: 72px;
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border: 0;
+        border-radius: 3px;
+      }
+      .map button span {
+        font-size: 0.83rem;
+      }
+      .map button strong {
+        font: 600 1.35rem/1.2 var(--mono);
+      }
+      .map button[aria-pressed="true"] {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      fieldset,
+      dl,
+      dd {
+        margin: 0;
+      }
+      h1,
+      h2,
+      h3 {
+        font-family: var(--serif);
+        font-weight: 400;
+        line-height: 1.12;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: clamp(3.25rem, 7vw, 6rem);
+      }
+      h1 em {
+        color: var(--blue);
+      }
+      h2 {
+        font-size: clamp(2rem, 4vw, 3.1rem);
+        margin: 0 0 16px;
+      }
+      h3 {
+        font-size: 1.5rem;
+        margin: 24px 0 6px;
+      }
+      .intro {
+        padding: clamp(38px, 6vw, 76px) 0 24px;
+      }
+      .intro p {
+        max-width: 60ch;
+        font-size: 1.13rem;
+        color: var(--sub);
+        margin: 16px 0 10px;
+      }
+      .intro nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 22px;
+      }
+      .intro nav a {
+        font-weight: 600;
+      }
+      section {
+        padding: 34px 0;
+        border-top: 1px solid var(--line);
+        scroll-margin-top: 16px;
+      }
+      section > p {
+        max-width: 72ch;
+        color: var(--sub);
+      }
+      section a {
+        font-weight: 550;
+      }
+      .demo {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        padding: clamp(13px, 3vw, 27px);
+        margin: 20px 0 0;
+      }
+      .demoTop h3 {
+        margin: 0;
+      }
+      .demoTop small {
+        font-family: var(--mono);
+        color: var(--sub);
+      }
+      .map {
+        display: grid;
+        grid-template-columns: repeat(7, minmax(0, 1fr));
+        gap: 5px;
+        margin: 18px 0;
+      }
+      .map button {
+        min-height: 72px;
+        padding: 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        border: 0;
+        border-radius: 3px;
+      }
+      .map button span {
+        font-size: 0.83rem;
+      }
+      .map button strong {
+        font: 600 1.35rem/1.2 var(--mono);
+      }
+      .map button[aria-pressed="true"] {
+        outline: 2px solid var(--ink);
+        outline-offset: 2px;
+      }
+      .lv0 {
+        background: var(--level0);
+        color: #172a44;
+      }
+      .lv1 {
+        background: var(--level1);
+        color: #172a44;
+      }
+      .lv2 {
+        background: var(--level2);
+        color: #172a44;
+      }
+      .lv3 {
+        background: var(--level3);
+        color: #fff;
+      }
+      .lv4 {
+        background: var(--level4);
+        color: #fff;
+      }
+      .lv5 {
+        background: var(--level5);
+        color: white;
+      }
+      fieldset {
+        border: 0;
+        padding: 0;
+      }
+      legend {
+        padding: 0;
+        color: var(--sub);
+        font-size: 0.9rem;
+      }
+      .filters {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 15px;
+      }
+      .filters label {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      input {
+        height: 17px;
+        width: 17px;
+        accent-color: var(--blue);
+        margin: 0;
+      }
+      button,
+      summary {
+        font: inherit;
+        cursor: pointer;
+      }
+      output {
+        display: block;
+        border-top: 1px solid var(--line);
+        padding-top: 12px;
+        font-weight: 550;
+      }
+      .workflow {
+        border-bottom: 1px solid var(--line);
+      }
+      summary {
+        padding: 12px 0;
+        font-weight: 650;
+        min-height: 46px;
+      }
+      summary::marker {
+        color: var(--blue);
+      }
+      .workflow p {
+        margin: 0 0 16px 18px;
+        max-width: 76ch;
+        color: var(--sub);
+      }
+      .snippet {
+        border: 1px solid var(--line);
+        background: var(--panel);
+        margin: 14px 0;
+      }
+      .snippetTop {
+        padding: 7px 14px;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.86rem;
+        font-weight: 600;
+      }
+      .copy {
+        border: 1px solid var(--edge);
+        background: var(--panel);
+        color: var(--ink);
+        border-radius: 4px;
+        min-height: 40px;
+        padding: 4px 12px;
+      }
+      .copy:hover,
+      .copy:focus {
+        background: var(--soft);
+      }
+      pre {
+        max-width: 100%;
+        overflow-x: auto;
+        padding: 18px 14px;
+        font: 0.9rem/1.55 var(--mono);
+      }
+      code {
+        font-family: var(--mono);
+        font-size: 0.91em;
+        overflow-wrap: anywhere;
+      }
+      pre code {
+        font: inherit;
+      }
+      .detail {
+        margin-top: 16px;
+      }
+      .detail p {
+        max-width: 76ch;
+      }
+      .files div {
+        display: grid;
+        grid-template-columns: minmax(210px, 1fr) 2.2fr;
+        gap: 16px;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--line);
+      }
+      dd {
+        color: var(--sub);
+      }
+      footer {
+        border-top: 1px solid var(--line);
+        padding: 12px 0 28px;
+        font-size: 0.9rem;
+        flex-wrap: wrap;
+      }
+      @media (max-width: 580px) {
+        main,
+        header,
+        footer {
+          width: calc(100% - 32px);
+        }
+        .map {
+          gap: 4px;
+        }
+        .map button {
+          min-height: 56px;
+        }
+        .map button span {
+          font-size: 0.72rem;
+        }
+        .files div {
+          display: block;
+        }
+        .files dt {
+          margin-bottom: 3px;
+        }
+        .intro nav {
+          gap: 0 15px;
+        }
+        .demoTop {
+          align-items: baseline;
+          flex-wrap: wrap;
+          gap: 4px 12px;
+        }
+      }
+      @media print {
+        nav,
+        button.copy,
+        header a,
+        footer,
+        .filters {
+          display: none;
+        }
+        .intro,
+        section {
+          padding: 16px 0;
+        }
+        details::details-content {
+          display: block;
+        }
+        .demo,
+        pre {
+          break-inside: avoid;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="brand"
+        ><svg
+          viewBox="0 0 48 48"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="5.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 10v17c0 7.7 5.8 13 13.2 13 6.3 0 10.7-3.8 14.8-10l7-10.7M17 20l6.3 6.5L39 6"
+          /></svg
+        >UPA</span
+      ><a
+        id="openJournal"
+        href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/#Today"
+        >Open journal ↗</a
+      >
+    </header>
+    <main>
+      <div class="intro">
+        <h1>The project <em>guide.</em></h1>
+        <p>
+          UPA is a daily journal for tasks, habits, training, meals and walks.
+          Each saved activity contributes to a calendar you can explore one day
+          at a time.
+        </p>
+        <nav aria-label="Guide contents">
+          <a href="#maps">Try a heatmap</a
+          ><a href="#workflows">Using the journal</a
+          ><a href="#setup">Run locally</a><a href="#project">Project files</a>
+        </nav>
+      </div>
+      <section id="maps">
+        <h2>Read a master heatmap</h2>
+        <p>
+          Each date counts the selected categories you recorded. Three gym
+          exercises on the same day count once toward Gym. Select a day below,
+          then change the categories to see how the score changes.
+        </p>
+        <div class="demo" id="demo" hidden>
+          <div class="demoTop">
+            <h3>One week in the journal</h3>
+            <small>Sample records</small>
+          </div>
+          <div
+            id="week"
+            class="map"
+            role="group"
+            aria-label="Example week"
+          ></div>
+          <fieldset>
+            <legend>Count these categories</legend>
+            <div class="filters" id="filters"></div>
+          </fieldset>
+          <output id="readout" aria-live="polite" aria-atomic="true"></output>
+        </div>
+        <noscript
+          ><p>
+            Example: a day with two meals and a walk earns two categories, Food
+            and Steps. With only Steps selected, the same day shows one.
+          </p></noscript
+        >
+      </section>
+      <section id="workflows">
+        <h2>Using the journal</h2>
+        <details class="workflow" open>
+          <summary>Today, checklist and habits</summary>
+          <p>
+            Open Today and choose a date. Add a one-off task or give it a
+            repeating schedule. Use Habits for ongoing routines and weekly
+            targets. A habit keeps a current streak, longest streak and dated
+            history. Manage pauses and archives from Habits.
+          </p>
+        </details>
+        <details class="workflow">
+          <summary>Gym diary and previous sets</summary>
+          <p>
+            Open Gym and start a workout from scratch, a routine or a previous
+            session. Add exercises, then enter weight and reps for each working
+            set. Timed and bodyweight sets are also supported. Save a draft to
+            return later, or finish the workout to record it on the activity
+            map.
+          </p>
+        </details>
+        <details class="workflow">
+          <summary>Meals, food photos and calorie estimates</summary>
+          <p>
+            In Food, add a meal and search for a food or scan a dish. The
+            default photo analyzer runs on the device and downloads its model
+            and runtime on first use. Choose the matching food and preparation,
+            enter the portion in grams, then save. A 150 g portion uses 1.5
+            times the selected food’s values per 100 g. You can also enter
+            nutrition per serving manually. Missing nutrient values stay
+            unknown.
+          </p>
+        </details>
+        <details class="workflow">
+          <summary>Phone steps and manual walks</summary>
+          <p>
+            Open Steps, start a walk and allow motion access if prompted. Keep
+            the page visible while walking. The tracker estimates steps from the
+            phone’s motion, and pauses when the page goes into the background.
+            Save the walk to add it to your journal. Use manual entry for a
+            count from a watch or another pedometer.
+          </p>
+        </details>
+        <details class="workflow">
+          <summary>Activity maps and trends</summary>
+          <p>
+            In Progress, switch between the master map, a category and an
+            individual habit, task, exercise or food. Tap a date for its
+            entries. The phone layout starts with a monthly calendar and offers
+            a Year view. The trend chart compares seven or thirty days against
+            the preceding period. Select a bar to inspect a day’s categories,
+            steps, working sets or logged calories.
+          </p>
+        </details>
+        <details class="workflow">
+          <summary>Appearance, storage and backups</summary>
+          <p>
+            Settings offers light, dark and device-matched appearance, plus
+            larger text. Export a JSON backup before clearing local browser
+            storage. The unsigned local preview stores records in that browser.
+            On the private hosted site, signed-in records are saved to your
+            account. When another session saves first, reload the latest journal
+            before continuing.
+          </p>
+        </details>
+      </section>
+      <section id="setup">
+        <h2>Run locally</h2>
+        <p>
+          Use Node.js 22.13 or later and npm. In a checkout of the repository,
+          run these commands and open the address printed in the terminal.
+        </p>
+        <div class="snippet">
+          <div class="snippetTop">
+            Development server<button type="button" hidden class="copy">
+              Copy commands
+            </button>
+          </div>
+          <pre><code>npm ci
+npm run dev</code></pre>
+        </div>
+        <p>
+          The bundled USDA food catalogue and on-device photo classifier work
+          without API keys. The first photo scan downloads the classifier (about
+          21 MB) and its runtime. The unsigned preview is ready for local
+          journal entries.
+        </p>
+        <details class="workflow detail">
+          <summary>Exercise signed-in storage locally</summary>
+          <p>
+            Build the Worker, apply the schema to the local D1 emulator once,
+            then start the development server. Open
+            <code>/signin-with-chatgpt?return_to=/</code> on your local origin
+            to use the development identity.
+          </p>
+          <div class="snippet">
+            <div class="snippetTop">
+              Local account storage<button type="button" hidden class="copy">
+                Copy commands
+              </button>
+            </div>
+            <pre><code>npm run build
+node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1 execute DB --local --config dist/server/wrangler.json --persist-to .wrangler/state --file drizzle/0000_brave_micromax.sql
+npm run dev</code></pre>
+          </div>
+        </details>
+        <details class="workflow detail">
+          <summary>Optional food services</summary>
+          <p>
+            Set <code>USDA_API_KEY</code> for searches with no bundled matches.
+            <code>OPENAI_API_KEY</code> enables the separately selected cloud
+            photo analyzer. <code>FOOD_VISION_MODEL</code> overrides its default
+            model. Configure server secrets in the hosting environment or an
+            untracked local <code>.dev.vars</code> file.
+          </p>
+        </details>
+        <h3>Verify a change</h3>
+        <div class="snippet">
+          <div class="snippetTop">
+            Type check and build<button type="button" hidden class="copy">
+              Copy commands
+            </button>
+          </div>
+          <pre><code>npx tsc --noEmit
+npm run build</code></pre>
+        </div>
+        <span id="copyStatus" role="status"></span>
+      </section>
+      <section id="project">
+        <h2>Project files</h2>
+        <p>
+          React and TypeScript render the interface. Vinext serves the app
+          through a Cloudflare Worker. The account API stores a revisioned
+          journal in D1.
+        </p>
+        <dl class="files">
+          <div>
+            <dt><code>app/page.tsx</code></dt>
+            <dd>
+              Journal screens and navigation, including direct links such as
+              <code>/#Gym</code> and <code>/#Progress</code>.
+            </dd>
+          </div>
+          <div>
+            <dt><code>components/</code></dt>
+            <dd>
+              Activity maps, trend charts, workout and meal editors, walking
+              tracker and the interactive cover.
+            </dd>
+          </div>
+          <div>
+            <dt><code>lib/journal.ts</code></dt>
+            <dd>
+              Journal types, scheduling rules, streaks, activity aggregation and
+              meal totals.
+            </dd>
+          </div>
+          <div>
+            <dt><code>app/api/journal/</code></dt>
+            <dd>
+              Authenticated reads, writes and revision checks for account data.
+            </dd>
+          </div>
+          <div>
+            <dt><code>lib/foods-usda.json</code></dt>
+            <dd>
+              5,431 foods with published energy values from USDA FoodData
+              Central.
+            </dd>
+          </div>
+          <div>
+            <dt><code>public/models/</code></dt>
+            <dd>On-device AIY Food V1 model, license and notices.</dd>
+          </div>
+          <div>
+            <dt><code>drizzle/</code></dt>
+            <dd>
+              Database migrations for the local emulator and hosted database.
+            </dd>
+          </div>
+          <div>
+            <dt><code>public/readme.html</code></dt>
+            <dd>
+              This self-contained guide. Open the file directly to use the demo
+              offline.
+            </dd>
+          </div>
+        </dl>
+      </section>
+    </main>
+    <footer>
+      <a href="https://github.com/lolsico9t5/upa-daily-journal"
+        >GitHub repository ↗</a
+      ><a href="https://fdc.nal.usda.gov/download-datasets/"
+        >USDA data source ↗</a
+      ><a href="#maps">Back to heatmap ↑</a>
+    </footer>
+    <script>
+      if (location.protocol === "http:" || location.protocol === "https:") {
+        document.getElementById("openJournal").href = "/#Today";
+      }
+      const categories = ["Tasks", "Habits", "Gym", "Food", "Steps"];
+      const records = [
+        ["Monday", ["Tasks", "Habits", "Food"]],
+        ["Tuesday", ["Habits", "Steps"]],
+        ["Wednesday", ["Tasks", "Habits", "Gym", "Food", "Steps"]],
+        ["Thursday", []],
+        ["Friday", ["Gym", "Food"]],
+        ["Saturday", ["Habits", "Gym", "Food", "Steps"]],
+        ["Sunday", ["Steps"]],
+      ];
+      const filters = document.getElementById("filters");
+      const week = document.getElementById("week");
+      const readout = document.getElementById("readout");
+      let activeDay = 0;
+      const controls = categories.map((name) => {
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = true;
+        box.addEventListener("change", renderWeek);
+        label.append(box, document.createTextNode(name));
+        filters.append(label);
+        return box;
+      });
+      const buttons = records.map(([name], index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        const label = document.createElement("span");
+        label.textContent = name.slice(0, 3);
+        button.append(label, document.createElement("strong"));
+        button.addEventListener("click", () => {
+          activeDay = index;
+          renderWeek();
+        });
+        week.append(button);
+        return button;
+      });
+      function renderWeek() {
+        const enabled = categories.filter(
+          (_, index) => controls[index].checked,
+        );
+        records.forEach(([name, entries], index) => {
+          const counted = entries.filter((category) =>
+            enabled.includes(category),
+          );
+          const button = buttons[index];
+          const score = counted.length;
+          button.className = "lv" + score;
+          button.setAttribute(
+            "aria-label",
+            name + ", " + score + " of " + enabled.length + " categories",
+          );
+          button.setAttribute("aria-pressed", String(index === activeDay));
+          button.lastElementChild.textContent = score;
+          if (index === activeDay) {
+            let note = counted.join(", ") + ".";
+            if (!enabled.length) note = "Choose a category to include.";
+            else if (!entries.length) note = "No activities recorded.";
+            else if (!score)
+              note = "Recorded activities are outside these filters.";
+            readout.textContent =
+              name +
+              " · " +
+              score +
+              " of " +
+              enabled.length +
+              " categories. " +
+              note;
+          }
+        });
+      }
+      renderWeek();
+      document.getElementById("demo").hidden = false;
+      document.querySelectorAll(".copy").forEach((button) => {
+        button.hidden = false;
+        button.addEventListener("click", async () => {
+          const code = button.closest(".snippet").querySelector("code");
+          const status = document.getElementById("copyStatus");
+          try {
+            await navigator.clipboard.writeText(code.textContent);
+            status.textContent = "Commands copied.";
+            button.textContent = "Copied";
+          } catch {
+            const range = document.createRange();
+            range.selectNodeContents(code);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            status.textContent =
+              "Commands selected. Use your device’s copy command.";
+            button.textContent = "Commands selected";
+          }
+        });
+      });
+    </script>
+  </body>
+</html>

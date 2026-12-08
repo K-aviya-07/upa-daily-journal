@@ -1,163 +1,199 @@
 "use client";
+
 import { useState } from "react";
 import {
-  BookOpen,
-  CalendarCheck,
-  Check,
+  ArrowRight,
+  ArrowUpRight,
+  CheckSquare,
+  ChevronLeft,
+  ChevronRight,
   Dumbbell,
-  Utensils,
   Footprints,
   Grid2X2,
+  Repeat2,
+  Utensils,
 } from "lucide-react";
 import { Wordmark, ThemeSwitch } from "./identity";
-const examples = [
+import { DayLandscape } from "./day-landscape";
+
+const sections = [
   {
-    label: "Checklist",
-    name: "Read a chapter",
-    detail: "Daily habit",
-    icon: CalendarCheck,
+    route: "Checklist",
+    title: "Checklist",
+    detail: "Tasks & due dates",
+    icon: CheckSquare,
   },
   {
-    label: "Training",
-    name: "Upper body",
-    detail: "Bench press · 3 sets",
+    route: "Habits",
+    title: "Habits",
+    detail: "Routines & streaks",
+    icon: Repeat2,
+  },
+  {
+    route: "Gym",
+    title: "Gym diary",
+    detail: "Sets, reps & weights",
     icon: Dumbbell,
   },
-  { label: "Food", name: "Lunch", detail: "Rice and dal", icon: Utensils },
   {
-    label: "Walk",
-    name: "Afternoon walk",
-    detail: "Phone step counter",
+    route: "Food",
+    title: "Food diary",
+    detail: "Meals & calories",
+    icon: Utensils,
+  },
+  {
+    route: "Steps",
+    title: "Steps",
+    detail: "Walks & step counts",
     icon: Footprints,
   },
-];
-export function Welcome() {
-  const [marks, setMarks] = useState<number[]>([]);
-  const toggle = (i: number) =>
-    setMarks((old) =>
-      old.includes(i) ? old.filter((k) => k !== i) : [...old, i],
-    );
+] as const;
+
+const stops = [
+  { time: "07:00", name: "Read a chapter", section: "Habits", x: 70, y: 282 },
+  {
+    time: "09:15",
+    name: "Finish the first draft",
+    section: "Checklist",
+    x: 192,
+    y: 243,
+  },
+  {
+    time: "12:30",
+    name: "Log rice and dal",
+    section: "Food diary",
+    x: 323,
+    y: 251,
+  },
+  {
+    time: "17:00",
+    name: "Record three bench sets",
+    section: "Gym diary",
+    x: 424,
+    y: 201,
+  },
+  {
+    time: "18:20",
+    name: "Take an evening walk",
+    section: "Steps",
+    x: 550,
+    y: 172,
+  },
+] as const;
+
+function SampleDay() {
+  const [index, setIndex] = useState(0);
+  const stop = stops[index];
+  return (
+    <figure className="dayIllustration" aria-label="Interactive sample day">
+      <div className="dayPrint">
+        <div className="printCaption">
+          <span>Sample day</span>
+          <span>
+            {stops[0].time} – {stops[stops.length - 1].time}
+          </span>
+        </div>
+        <DayLandscape points={stops} active={index} />
+      </div>
+      <figcaption>
+        <div className="sampleMoment" aria-live="polite" aria-atomic="true">
+          <span>
+            {stop.time} <span aria-hidden="true">/</span> {stop.section}
+          </span>
+          <strong>{stop.name}</strong>
+        </div>
+        <div className="sampleControls">
+          <button
+            type="button"
+            aria-label="Previous sample activity"
+            onClick={() => setIndex((index + stops.length - 1) % stops.length)}
+          >
+            <ChevronLeft size={17} />
+          </button>
+          <span aria-hidden="true">
+            {index + 1} / {stops.length}
+          </span>
+          <button
+            type="button"
+            aria-label="Next sample activity"
+            onClick={() => setIndex((index + 1) % stops.length)}
+          >
+            <ChevronRight size={17} />
+          </button>
+        </div>
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Welcome({
+  day,
+  onOpenToday,
+}: {
+  day: string;
+  onOpenToday: () => void;
+}) {
+  const date = day
+    ? new Intl.DateTimeFormat(undefined, {
+        weekday: "long",
+        month: "long",
+        day: "numeric",
+      }).format(new Date(day + "T12:00:00"))
+    : "Daily journal";
   return (
     <div className="cover">
       <header className="coverHead">
-        <Wordmark home />
-        <div>
-          <ThemeSwitch />
-          <a className="quietLink" href="#Today">
-            Open journal <BookOpen size={16} />
+        <div className="coverBrand">
+          <Wordmark home />
+          <span>Daily journal</span>
+        </div>
+        <div className="coverNav">
+          <a href="/readme.html">
+            Project guide <ArrowUpRight size={15} />
           </a>
+          <ThemeSwitch />
         </div>
       </header>
       <main className="coverMain">
-        <section className="coverHero">
+        <section className="coverHero" aria-labelledby="cover-title">
           <div className="coverIntro">
-            <div className="coverRule">
-              <span />
-              Ultimate Productivity App
-            </div>
-            <h1>
-              Your day,
+            <p className="coverDate">
+              <span aria-hidden="true" />
+              {date}
+            </p>
+            <h1 id="cover-title">
+              A journal
               <br />
-              <em>on one page.</em>
+              <em>for today.</em>
             </h1>
-            <p>
-              Check off a task, record a set, log your lunch and count a walk.
-              See how those days add up in your own activity map.
+            <p className="coverLead">
+              Plan a task, record a workout, log a meal. Keep the small things
+              together and see your year take shape.
             </p>
             <div className="coverActions">
-              <a className="coverPrimary" href="#Today">
-                <BookOpen size={18} />
-                Open my journal
+              <a className="coverPrimary" href="#Today" onClick={onOpenToday}>
+                Open today’s journal <ArrowRight size={18} />
               </a>
-              <a className="quietLink" href="#Progress">
-                <Grid2X2 size={16} />
-                View progress
+              <a className="coverSecondary" href="#Progress">
+                <Grid2X2 size={17} /> View heatmaps
               </a>
             </div>
           </div>
-          <div className="bookStage">
-            <div className="notebook">
-              <div className="bookBinding" aria-hidden="true" />
-              <div className="bookPage">
-                <div className="bookTitle">
-                  <span>Daily log</span>
-                  <small>Interactive sample</small>
-                </div>
-                <p className="sampleHint">
-                  Tap an entry to mark it in the map.
-                </p>
-                <div className="sampleList">
-                  {examples.map((item, i) => (
-                    <button
-                      key={item.label}
-                      type="button"
-                      aria-pressed={marks.includes(i)}
-                      onClick={() => toggle(i)}
-                    >
-                      <span className="sampleCheck">
-                        {marks.includes(i) && <Check size={15} />}
-                      </span>
-                      <span>
-                        <b>{item.name}</b>
-                        <small>{item.detail}</small>
-                      </span>
-                      <item.icon size={18} />
-                    </button>
-                  ))}
-                </div>
-                <div className="sampleFoot">
-                  <strong>Activity map</strong>
-                  <span aria-live="polite">{marks.length} / 4 categories</span>
-                </div>
-                <div className="sampleMap" aria-hidden="true">
-                  {Array.from({ length: 70 }, (_, i) => (
-                    <i
-                      key={i}
-                      className={
-                        i === 66
-                          ? "sampleCurrent l" + marks.length
-                          : "sampleDot l" +
-                            (i < 66
-                              ? [0, 1, 0, 2, 0, 0, 3, 0, 1, 0, 4][
-                                  (i * 7 + Math.floor(i / 7)) % 11
-                                ]
-                              : 0)
-                      }
-                    />
-                  ))}
-                </div>
-              </div>
-            </div>
+          <SampleDay />
+        </section>
+        <nav className="coverIndex" aria-label="Journal sections">
+          <h2>Your journal</h2>
+          <div className="sectionLinks">
+            {sections.map(({ route, title, detail, icon: Icon }) => (
+              <a key={route} href={"#" + route}>
+                <Icon size={22} strokeWidth={1.6} />
+                <strong>{title}</strong>
+                <span>{detail}</span>
+                <ArrowUpRight className="sectionArrow" size={14} />
+              </a>
+            ))}
           </div>
-        </section>
-        <section className="coverIndex" aria-label="Open a journal section">
-          {[
-            {
-              title: "Plan the day",
-              body: "Tasks, habits and streaks",
-              route: "Checklist",
-              icon: CalendarCheck,
-            },
-            {
-              title: "Record a workout",
-              body: "Exercises, sets and weights",
-              route: "Gym",
-              icon: Dumbbell,
-            },
-            {
-              title: "Log a meal",
-              body: "Food photos, portions and calories",
-              route: "Food",
-              icon: Utensils,
-            },
-          ].map((v) => (
-            <a key={v.title} href={"#" + v.route}>
-              <v.icon size={22} />
-              <strong>{v.title}</strong>
-              <span>{v.body}</span>
-            </a>
-          ))}
-        </section>
+        </nav>
       </main>
     </div>
   );

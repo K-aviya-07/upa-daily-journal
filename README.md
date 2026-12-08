@@ -1,6 +1,8 @@
 # UPA · Ultimate Productivity App
 
-A personal daily journal for checklists, recurring habits, gym sessions and meals. The Today screen combines a date selector, checklist, workout diary, food diary and a full-year master heatmap.
+A personal daily journal for checklists, recurring habits, gym sessions, meals and walks. The Today screen combines a date selector, checklist, workout diary, food diary and a full-year master heatmap.
+
+[Open the interactive project guide](https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/readme.html) to try the master heatmap and explore each workflow. For offline use, open [public/readme.html](public/readme.html) in a browser.
 
 ## Run locally
 
@@ -47,7 +49,7 @@ Open **Steps** or the shortcut on **Today**. Start a walk to count estimated ste
 
 The **Progress** chart supports 7- and 30-day windows, previous-period comparisons, and drilldown into the entries for a day. Measures include recorded categories, steps, working sets and logged calories. Missing meal and walking records remain distinct from measured zero.
 
-The home URL opens an interactive sample journal. Direct links such as `/#Today` and `/#Progress` go straight to the user's records. The appearance control switches light and dark palettes. Settings also supports following the device theme. The cover animation respects reduced-motion preferences.
+The home URL opens an illustrated sample day. Use the arrows to explore five example activities or open today’s journal to record your own. Direct links such as `/#Today` and `/#Progress` go straight to the user's records. The appearance control switches light and dark palettes. Settings also supports following the device theme. The cover animation respects reduced-motion preferences.
 
 ## Verification
 
