@@ -1,0 +1,6 @@
+Google AIY Vision Classifier Food V1, Google LLC. Model distributed unchanged under Apache License 2.0.
+https://www.kaggle.com/models/google/aiy/tfLite/vision-classifier-food-v1/1
+MediaPipe Tasks Vision, The MediaPipe Authors. Apache License 2.0.
+https://github.com/google-ai-edge/mediapipe
+USDA FoodData Central FNDDS 2021-2023, Agricultural Research Service, October 2024. Public-domain data.
+https://fdc.nal.usda.gov/download-datasets/

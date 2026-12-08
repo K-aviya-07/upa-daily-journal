@@ -1,5 +1,11 @@
-export type Category = "Tasks" | "Habits" | "Gym" | "Food";
-export const categories: Category[] = ["Tasks", "Habits", "Gym", "Food"];
+export type Category = "Tasks" | "Habits" | "Gym" | "Food" | "Steps";
+export const categories: Category[] = [
+  "Tasks",
+  "Habits",
+  "Gym",
+  "Food",
+  "Steps",
+];
 export type Schedule = {
   kind: "once" | "daily" | "weekdays" | "weekly" | "interval";
   days: number[];
@@ -57,7 +63,14 @@ export type Workout = {
   start: string;
   end: string;
 };
+export type Walk = {
+  id: string;
+  date: string;
+  count: number;
+  source: "manual" | "phone";
+};
 export type Food = {
+  basis?: "100g";
   name: string;
   quantity: string;
   unit: string;
@@ -76,6 +89,7 @@ export type Meal = {
   foods: Food[];
 };
 export type Journal = {
+  walks?: Walk[];
   tasks: Task[];
   checks: Completion[];
   steps: string[];
@@ -198,7 +212,13 @@ export function activity(j: Journal) {
     Record<Category, { id: string; name: string }[]>
   >();
   function add(d: string, c: Category, key: string, name: string) {
-    const day = map.get(d) ?? { Tasks: [], Habits: [], Gym: [], Food: [] };
+    const day = map.get(d) ?? {
+      Tasks: [],
+      Habits: [],
+      Gym: [],
+      Food: [],
+      Steps: [],
+    };
     day[c].push({ id: key, name });
     map.set(d, day);
   }
@@ -223,6 +243,15 @@ export function activity(j: Journal) {
       m.type + " · " + m.foods.map((f) => f.name).join(", "),
     ),
   );
+  for (const walk of j.walks ?? [])
+    add(
+      walk.date,
+      "Steps",
+      walk.id,
+      walk.count.toLocaleString() +
+        " steps · " +
+        (walk.source === "phone" ? "Phone estimate" : "Manual entry"),
+    );
   return map;
 }
 export function streak(h: Habit, done: Set<string>, today = dateKey()) {

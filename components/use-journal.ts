@@ -22,7 +22,18 @@ export function useJournal() {
         data.mode === "local"
           ? JSON.parse(localStorage.getItem(key) ?? "null")
           : data;
-      set(doc?.journal ?? blank());
+      const saved: Journal = doc?.journal ?? blank();
+      if (
+        !saved.walks &&
+        saved.prefs.categories.length === 4 &&
+        !saved.prefs.categories.includes("Steps")
+      ) {
+        saved.prefs = {
+          ...saved.prefs,
+          categories: [...saved.prefs.categories, "Steps"],
+        };
+      }
+      set({ ...saved, walks: saved.walks ?? [] });
       revision.current = doc?.revision ?? 0;
       setMode(data.mode);
       setError("");

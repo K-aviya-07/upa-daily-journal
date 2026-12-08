@@ -33,17 +33,21 @@ node --import ./scripts/sites-env.mjs ./node_modules/wrangler/bin/wrangler.js d1
 npm run dev
 ```
 
-## Optional food services
+## Meals, photos and nutrition data
 
-Set runtime secrets in the hosting environment, or in an untracked local `.dev.vars` file for development.
+Food search includes 5,431 foods with published energy values from the [USDA FoodData Central FNDDS 2021–2023 data release](https://fdc.nal.usda.gov/download-datasets/). The bundled index contains the description, FDC identifier, and energy, protein, carbohydrate and fat per 100 g. Search for a dish, select its preparation and enter the grams eaten. Manual foods use the nutrient values per serving entered by the user. Missing values remain unknown.
 
-| Setting | Purpose |
-| --- | --- |
-| `USDA_API_KEY` | Enables FoodData Central search, including source IDs and nutrients per 100 g. |
-| `OPENAI_API_KEY` | Enables server-side photo suggestions through OpenAI. |
-| `FOOD_VISION_MODEL` | Optional vision model override. Defaults to `gpt-4o-mini`. |
+Photo suggestions use the [Google AIY Food V1 model](https://www.kaggle.com/models/google/aiy/tfLite/vision-classifier-food-v1/1) and MediaPipe Tasks Vision on the device. The first scan downloads the model (about 21 MB) and runtime. A close photo of one dish works best. The user chooses a suggested name, confirms a database match, enters the weight and saves the meal. Nutrition comes from the selected food record. Photos used by the default analyzer stay in the browser. The model and runtime use Apache 2.0. The license and notices ship under `public/models/`.
 
-Manual logging and saved meals work without credentials. Photo analysis accepts a JPEG, PNG or WebP up to 4 MB. The image is sent when the user selects Analyze. UPA keeps the reviewed meal entry and does not retain the photo. With both services configured, the server can match suggested foods and estimated portions to database values. Check the match and portion before saving. When matches or values are missing, enter the label or recipe information manually.
+Optional server secrets: `USDA_API_KEY` extends searches with no bundled matches. `OPENAI_API_KEY` adds a separate, explicitly selected cloud photo analyzer. `FOOD_VISION_MODEL` overrides its default model. Keep secrets in the hosting environment or an untracked local `.dev.vars` file.
+
+## Walking and progress
+
+Open **Steps** or the shortcut on **Today**. Start a walk to count estimated steps using motion samples while the browser is visible. Motion permission and sensor availability vary by phone and browser. Pausing, backgrounding the page or losing samples stops counting. Save the session to the journal. Manual entries add steps for an individual walk. UPA does not read system-wide or historical pedometer data.
+
+The **Progress** chart supports 7- and 30-day windows, previous-period comparisons, and drilldown into the entries for a day. Measures include recorded categories, steps, working sets and logged calories. Missing meal and walking records remain distinct from measured zero.
+
+The home URL opens an interactive sample journal. Direct links such as `/#Today` and `/#Progress` go straight to the user's records. The appearance control switches light and dark palettes. Settings also supports following the device theme. The cover animation respects reduced-motion preferences.
 
 ## Verification
 

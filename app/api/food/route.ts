@@ -1,4 +1,5 @@
 import { env } from "cloudflare:workers";
+import { searchCatalogue } from "@/lib/food-catalogue";
 import { z } from "zod";
 const cfg = env as unknown as Record<string, string | undefined>;
 const foodSchema = z.object({
@@ -7,6 +8,8 @@ const foodSchema = z.object({
 });
 const source = "USDA FoodData Central";
 async function lookup(q: string) {
+  const builtIn = searchCatalogue(q);
+  if (builtIn.length || !cfg.USDA_API_KEY) return builtIn;
   const url = new URL("https://api.nal.usda.gov/fdc/v1/foods/search");
   url.searchParams.set("api_key", cfg.USDA_API_KEY!);
   url.searchParams.set("query", q);
@@ -29,6 +32,7 @@ async function lookup(q: string) {
       name: f.description,
       quantity: "1",
       unit: "100 g",
+      basis: "100g" as const,
       kcal: nutrient(1008) || nutrient(2047) || nutrient(2048),
       protein: nutrient(1003),
       carbs: nutrient(1005),
@@ -42,13 +46,8 @@ export async function GET(req: Request) {
   if (!q)
     return Response.json({
       photo: !!cfg.OPENAI_API_KEY,
-      search: !!cfg.USDA_API_KEY,
+      search: true,
     });
-  if (!cfg.USDA_API_KEY)
-    return Response.json(
-      { error: "Food search is unavailable." },
-      { status: 503 },
-    );
   try {
     return Response.json({ items: await lookup(q) });
   } catch {
@@ -133,11 +132,9 @@ export async function POST(req: Request) {
       );
     const items = await Promise.all(
       foods.map(async (f) => {
-        const match = cfg.USDA_API_KEY
-          ? (await lookup(f.name).catch(() => []))[0]
-          : undefined;
-        if (match && f.grams)
-          return { ...match, quantity: String(f.grams / 100) };
+        const match = (await lookup(f.name).catch(() => []))[0];
+        if (match)
+          return { ...match, quantity: f.grams ? String(f.grams / 100) : "" };
         return {
           name: f.name,
           quantity: "1",

@@ -2,6 +2,7 @@
 import { useState, useEffect, useMemo, type ReactNode } from "react";
 import {
   Sun,
+  Footprints,
   CheckSquare,
   Repeat2,
   Dumbbell,
@@ -58,6 +59,10 @@ import { Modal, PlannerForm, Field } from "@/components/journal-fields";
 import { WorkoutEditor, workoutBlank } from "@/components/workout-editor";
 import { MealEditor } from "@/components/meal-editor";
 import { Heatmap } from "@/components/activity-map";
+import { Wordmark, ThemeSwitch } from "@/components/identity";
+import { Welcome } from "@/components/welcome";
+import { Trends } from "@/components/trends";
+import { useWalking, Walking } from "@/components/walking";
 import { useJournal } from "@/components/use-journal";
 const pages = [
   "Today",
@@ -66,6 +71,7 @@ const pages = [
   "Gym",
   "Food",
   "Progress",
+  "Steps",
   "Settings",
 ] as const;
 type Page = (typeof pages)[number];
@@ -76,6 +82,7 @@ const icons = {
   Gym: Dumbbell,
   Food: Utensils,
   Progress: Grid2X2,
+  Steps: Footprints,
   Settings,
 };
 type Dialog =
@@ -125,18 +132,6 @@ function Quick({
     </button>
   );
 }
-function Brand() {
-  return (
-    <div className="brand">
-      <i className="brandMark" aria-hidden>
-        <i />
-        <i />
-        <i />
-      </i>
-      <strong>UPA</strong>
-    </div>
-  );
-}
 export default function App() {
   const { j, mode, busy, error, commit, load } = useJournal();
   const [page, setPage] = useState<Page>("Today"),
@@ -148,11 +143,16 @@ export default function App() {
     [map, setMap] = useState("Master"),
     [summary, setSummary] = useState("Week"),
     [msg, setMsg] = useState("");
+  const tracker = useWalking();
+  const [welcome, setWelcome] = useState(true);
   const today = dateKey();
   useEffect(() => {
     setDay(dateKey());
     function location() {
       const n = decodeURIComponent(window.location.hash.slice(1));
+      setWelcome(!n || n === "Welcome");
+      window.scrollTo(0, 0);
+      setDialog(null);
       setPage(pages.includes(n as Page) ? (n as Page) : "Today");
       setQ("");
       setMenu(false);
@@ -168,6 +168,7 @@ export default function App() {
     }
   }, [msg]);
   function nav(p: Page) {
+    setWelcome(false);
     window.location.hash = p;
     setPage(p);
     setMenu(false);
@@ -189,6 +190,7 @@ export default function App() {
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
   }, [menu]);
+  if (welcome) return <Welcome />;
   if (!day) return <div className="boot">Opening UPA…</div>;
   const dayEvents = events.get(day),
     tasks = j.tasks.filter((t) => scheduled(t.schedule, t.date, day)),
@@ -265,6 +267,12 @@ export default function App() {
     setDialog({ type: "day", date, scope });
   }
   function editEvent(c: Category, key: string) {
+    if (c === "Steps") {
+      const w = j.walks?.find((w) => w.id === key);
+      if (w) setDay(w.date);
+      nav("Steps");
+      return;
+    }
     if (c === "Gym") {
       const w = j.workouts.find((x) => x.id === key);
       if (w) setDialog({ type: "workout", item: w });
@@ -589,10 +597,10 @@ export default function App() {
         Skip to journal
       </a>
       <aside className={menu ? "shown" : ""}>
-        <Brand />
+        <Wordmark />
         <div className="sidebarNav">
           <small>Workspace</small>
-          {pages.slice(0, 6).map(navItem)}
+          {pages.filter((p) => p !== "Settings").map(navItem)}
         </div>
         <div className="sideFoot">
           {navItem("Settings")}
@@ -628,13 +636,16 @@ export default function App() {
             Workspace <span>/</span>
             <b>{page}</b>
           </div>
-          <button
-            className="primary"
-            onClick={() => setDialog({ type: "quick" })}
-          >
-            <Plus size={16} />
-            Quick add
-          </button>
+          <div className="topActions">
+            <ThemeSwitch />
+            <button
+              className="primary"
+              onClick={() => setDialog({ type: "quick" })}
+            >
+              <Plus size={16} />
+              Quick add
+            </button>
+          </div>
         </header>
         <main id="journal-main" tabIndex={-1}>
           <div className="pageHead">
@@ -688,6 +699,22 @@ export default function App() {
                 <>
                   <div className="todayLayout">
                     {dateBand}
+                    <button
+                      className="walkShortcut"
+                      onClick={() => nav("Steps")}
+                    >
+                      <Footprints size={19} />
+                      <span>Step tracker</span>
+                      <strong>
+                        {tracker.running
+                          ? "Counting walk"
+                          : (j.walks ?? [])
+                              .filter((w) => w.date === day)
+                              .reduce((n, w) => n + w.count, 0)
+                              .toLocaleString() + " logged steps"}
+                      </strong>
+                      <ChevronRight size={16} />
+                    </button>
                     <Heatmap
                       key={day.slice(0, 4)}
                       j={j}
@@ -1163,6 +1190,12 @@ export default function App() {
                   <Heatmap j={j} day={day} mode="Food" openDay={openDay} />
                 </>
               )}
+              {page === "Steps" && (
+                <>
+                  <Walking j={j} day={day} tracker={tracker} commit={commit} />
+                  <Heatmap j={j} day={day} mode="Steps" openDay={openDay} />
+                </>
+              )}
               {page === "Progress" && (
                 <>
                   <div className="toolbar">
@@ -1230,6 +1263,7 @@ export default function App() {
                       )
                     }
                   />
+                  <Trends j={j} day={day} openDay={openDay} />
                   <Panel
                     title="Activity summary"
                     icon={<CalendarCheck size={18} />}
@@ -1261,11 +1295,15 @@ export default function App() {
                         const total = [...events.entries()]
                           .filter(([d]) => d >= start && d <= day)
                           .reduce(
-                            (n, [, v]) =>
+                            (n, [d, v]) =>
                               n +
                               (c === "Food"
                                 ? Number(v[c].length > 0)
-                                : v[c].length),
+                                : c === "Steps"
+                                  ? (j.walks ?? [])
+                                      .filter((w) => w.date === d)
+                                      .reduce((sum, w) => sum + w.count, 0)
+                                  : v[c].length),
                             0,
                           );
                         return (
@@ -1285,6 +1323,7 @@ export default function App() {
                     title="Journal preferences"
                     icon={<Settings size={18} />}
                   >
+                    <ThemeSwitch settings />
                     <label className="check">
                       <input
                         type="checkbox"
@@ -1349,9 +1388,10 @@ export default function App() {
                       {mode === "account"
                         ? "Your entries are saved to your private account journal."
                         : "Your entries are saved in this browser on this device. Clearing site data removes them."}{" "}
-                      Export a copy to keep a backup. Food photos are sent to
-                      OpenAI only when you choose Analyze. UPA saves the meal
-                      details you confirm.
+                      Export a copy to keep a backup. Photo suggestions run on
+                      this device by default. Choosing the optional OpenAI
+                      analyzer sends the selected photo to OpenAI. UPA saves the
+                      meal details you confirm.
                     </p>
                     <div className="toolbar">
                       <button

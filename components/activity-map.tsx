@@ -100,6 +100,7 @@ export function Heatmap({
     }
     return { level: 0, status: "No activity" };
   }
+  const [inspected, setInspected] = useState<string | null>(null);
   const count = days.filter((d) => state(d).level > 0).length;
   function move(e: React.KeyboardEvent, d: string) {
     const delta: Record<string, number> = {
@@ -290,7 +291,13 @@ export function Heatmap({
                             ? 0
                             : -1
                         }
-                        onFocus={() => setFocus(d)}
+                        onPointerEnter={(e) => {
+                          if (e.pointerType === "mouse") setInspected(d);
+                        }}
+                        onFocus={() => {
+                          setFocus(d);
+                          setInspected(d);
+                        }}
                         data-date={d}
                         onKeyDown={(e) => move(e, d)}
                         onClick={() => openDay(d, mode)}
@@ -305,6 +312,11 @@ export function Heatmap({
             <span>
               <b>{count}</b> active {count === 1 ? "day" : "days"} this year
             </span>
+            {inspected && inspected.startsWith(String(year)) && (
+              <span className="mapReadout">
+                {label(inspected)} · {state(inspected).status}
+              </span>
+            )}
             <div className="legend">
               {master ? (
                 <>

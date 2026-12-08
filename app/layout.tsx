@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./edition.css";
+import { AppearanceProvider } from "@/components/identity";
 export const metadata: Metadata = {
   title: "UPA · Daily journal",
   description:
@@ -8,8 +10,10 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
-      <body>{children}</body>
+    <html lang="en" suppressHydrationWarning>
+      <body>
+        <AppearanceProvider>{children}</AppearanceProvider>
+      </body>
     </html>
   );
 }

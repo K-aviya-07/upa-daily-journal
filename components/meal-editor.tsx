@@ -1,13 +1,15 @@
 "use client";
-import { useEffect, useState } from "react";
-import { Camera, Plus, X } from "lucide-react";
+import { useState } from "react";
+import { Plus, X } from "lucide-react";
 import {
   type Journal,
   type Meal,
   type Food,
   newFood,
+  nutrients,
   dateKey,
 } from "@/lib/journal";
+import { FoodLookup } from "./food-lookup";
 import { Field, DeleteButton } from "./journal-fields";
 export function MealEditor({
   initial,
@@ -23,22 +25,9 @@ export function MealEditor({
   remove?: () => void;
 }) {
   const [m, set] = useState(structuredClone(initial)),
-    [caps, setCaps] = useState<{ photo: boolean; search: boolean } | null>(
-      null,
-    ),
-    [file, setFile] = useState<File | null>(null),
     [reuse, setReuse] = useState(false),
-    [scan, setScan] = useState(photo),
-    [q, setQ] = useState(""),
-    [results, setResults] = useState<Food[]>([]),
-    [busy, setBusy] = useState(false),
     [error, setError] = useState("");
-  useEffect(() => {
-    fetch("/api/food")
-      .then((r) => r.json() as Promise<{ photo: boolean; search: boolean }>)
-      .then(setCaps)
-      .catch(() => setCaps({ photo: false, search: false }));
-  }, []);
+  const energy = nutrients(m.foods, "kcal");
   function change(p: Partial<Meal>) {
     set({ ...m, ...p });
   }
@@ -50,31 +39,6 @@ export function MealEditor({
       ...s,
       foods: [...s.foods.filter((f) => f.name || f.kcal), ...items],
     }));
-  }
-  async function request(image: boolean) {
-    setBusy(true);
-    setError("");
-    try {
-      const form = new FormData();
-      if (image && file) form.set("photo", file);
-      const r = await fetch(
-        image ? "/api/food" : "/api/food?q=" + encodeURIComponent(q),
-        image ? { method: "POST", body: form } : {},
-      );
-      const data = (await r.json()) as { error?: string; items: Food[] };
-      if (!r.ok) throw Error(data.error || "Request failed.");
-      if (image) {
-        append(data.items);
-        setScan(false);
-      } else {
-        setResults(data.items);
-        if (!data.items.length) setError("No matching foods found.");
-      }
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "Please try again.");
-    } finally {
-      setBusy(false);
-    }
   }
   return (
     <form
@@ -130,78 +94,7 @@ export function MealEditor({
           </select>
         </Field>
       )}
-      <button type="button" onClick={() => setScan(!scan)}>
-        <Camera size={16} />
-        Upload food photo
-      </button>
-      {scan && (
-        <div className="notice">
-          {!caps ? (
-            "Checking photo service…"
-          ) : !caps.photo ? (
-            "Photo analysis is unavailable. You can enter this meal below."
-          ) : (
-            <>
-              <p>
-                Analyze sends this photo to OpenAI. Review food matches,
-                portions and hidden ingredients before saving. Calories are
-                estimates.
-              </p>
-              <input
-                aria-label="Food photo"
-                type="file"
-                accept="image/png,image/jpeg,image/webp"
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (
-                    f &&
-                    (f.size > 4000000 ||
-                      !["image/jpeg", "image/png", "image/webp"].includes(
-                        f.type,
-                      ))
-                  ) {
-                    setFile(null);
-                    setError("Choose a JPEG, PNG or WebP under 4 MB.");
-                  } else setFile(f ?? null);
-                }}
-              />
-              <button
-                type="button"
-                disabled={!file || busy}
-                onClick={() => request(true)}
-              >
-                {busy ? "Analyzing…" : "Analyze photo"}
-              </button>
-            </>
-          )}
-        </div>
-      )}
-      {caps?.search && (
-        <>
-          <Field title="Search USDA FoodData Central">
-            <input value={q} onChange={(e) => setQ(e.target.value)} />
-          </Field>
-          <button
-            type="button"
-            disabled={!q.trim() || busy}
-            onClick={() => request(false)}
-          >
-            Search foods
-          </button>
-          {results.map((f) => (
-            <button
-              type="button"
-              key={f.source}
-              onClick={() => {
-                append([f]);
-                setResults([]);
-              }}
-            >
-              {f.name} · {f.unit}
-            </button>
-          ))}
-        </>
-      )}
+      <FoodLookup initialPhoto={photo} onAdd={append} />
       {m.foods.map((f, i) => (
         <fieldset key={i}>
           <legend>Food {i + 1}</legend>
@@ -224,38 +117,75 @@ export function MealEditor({
               <X size={16} />
             </button>
           </div>
-          <div className="formGrid">
-            <Field title="Number of portions">
-              <input
-                type="number"
-                min=".001"
-                step="any"
-                required
-                value={f.quantity}
-                onChange={(e) => edit(i, { quantity: e.target.value })}
-              />
-            </Field>
-            <Field title="One portion equals">
-              <input
-                required
-                value={f.unit}
-                onChange={(e) => edit(i, { unit: e.target.value })}
-                placeholder="1 bowl, 100 g, 1 roti…"
-              />
-            </Field>
-          </div>
+          {f.basis === "100g" ? (
+            <div className="weighedFood">
+              <Field title="Weight eaten (g)">
+                <input
+                  required
+                  type="number"
+                  min="0.1"
+                  step="any"
+                  value={
+                    f.quantity === ""
+                      ? ""
+                      : Number((Number(f.quantity) * 100).toFixed(4))
+                  }
+                  onChange={(e) =>
+                    edit(i, {
+                      quantity:
+                        e.target.value === ""
+                          ? ""
+                          : String(Number(e.target.value) / 100),
+                    })
+                  }
+                />
+              </Field>
+              <strong>
+                {j.prefs.calories && f.kcal !== ""
+                  ? "≈ " +
+                    Math.round(Number(f.kcal) * Number(f.quantity)) +
+                    " kcal"
+                  : ""}
+              </strong>
+            </div>
+          ) : (
+            <>
+              {" "}
+              <div className="formGrid">
+                <Field title="Number of portions">
+                  <input
+                    type="number"
+                    min=".001"
+                    step="any"
+                    required
+                    value={f.quantity}
+                    onChange={(e) => edit(i, { quantity: e.target.value })}
+                  />
+                </Field>
+                <Field title="One portion equals">
+                  <input
+                    required
+                    value={f.unit}
+                    onChange={(e) => edit(i, { unit: e.target.value })}
+                    placeholder="1 bowl, 100 g, 1 roti…"
+                  />
+                </Field>
+              </div>
+            </>
+          )}
           <div className="formGrid">
             {(["kcal", "protein", "carbs", "fat"] as const).map((k, n) => (
               <Field
                 key={k}
-                title={
-                  [
-                    "kcal / portion",
-                    "Protein g / portion",
-                    "Carbs g / portion",
-                    "Fat g / portion",
-                  ][n]
-                }
+                title={[
+                  "kcal / portion",
+                  "Protein g / portion",
+                  "Carbs g / portion",
+                  "Fat g / portion",
+                ][n].replace(
+                  "portion",
+                  f.basis === "100g" ? "100 g" : "portion",
+                )}
               >
                 <input
                   type="number"
@@ -308,11 +238,20 @@ export function MealEditor({
         Save for reuse
       </label>
       {error && <p role="alert">{error}</p>}
+      {j.prefs.calories && (
+        <div className="mealEstimate" aria-live="polite">
+          <span>Estimated meal total</span>
+          <strong>
+            {energy.has
+              ? Math.round(energy.value).toLocaleString() + " kcal"
+              : "Calories unknown"}
+          </strong>
+          {energy.partial && <small>Some foods have no calorie value.</small>}
+        </div>
+      )}
       <footer>
         {remove && <DeleteButton onDelete={remove} />}
-        <button className="primary" disabled={busy}>
-          Save meal
-        </button>
+        <button className="primary">Save meal</button>
       </footer>
     </form>
   );
