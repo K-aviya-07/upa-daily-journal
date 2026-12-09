@@ -1,200 +1,122 @@
 "use client";
-
-import { useState } from "react";
 import {
-  ArrowRight,
-  ArrowUpRight,
+  BookOpen,
   CheckSquare,
-  ChevronLeft,
-  ChevronRight,
   Dumbbell,
-  Footprints,
+  Droplets,
   Grid2X2,
-  Repeat2,
-  Utensils,
 } from "lucide-react";
 import { Wordmark, ThemeSwitch } from "./identity";
-import { DayLandscape } from "./day-landscape";
+import { JournalSpread } from "./journal-spread";
 
 const sections = [
   {
     route: "Checklist",
-    title: "Checklist",
-    detail: "Tasks & due dates",
-    icon: CheckSquare,
-  },
-  {
-    route: "Habits",
-    title: "Habits",
-    detail: "Routines & streaks",
-    icon: Repeat2,
+    title: "Plan the day",
+    detail: "Tasks, recurring habits and streaks",
+    Icon: CheckSquare,
   },
   {
     route: "Gym",
-    title: "Gym diary",
-    detail: "Sets, reps & weights",
-    icon: Dumbbell,
+    title: "Keep a training diary",
+    detail: "Working sets and supplements",
+    Icon: Dumbbell,
   },
   {
     route: "Food",
-    title: "Food diary",
-    detail: "Meals & calories",
-    icon: Utensils,
+    title: "Record a meal",
+    detail: "Food photos, portions and calories",
+    Icon: BookOpen,
   },
   {
-    route: "Steps",
-    title: "Steps",
-    detail: "Walks & step counts",
-    icon: Footprints,
+    route: "Water",
+    title: "Take a water break",
+    detail: "Drinks and timed reminders",
+    Icon: Droplets,
+  },
+  {
+    route: "Progress",
+    title: "Look back",
+    detail: "Activity maps and weekly trends",
+    Icon: Grid2X2,
   },
 ] as const;
-
-const stops = [
-  { time: "07:00", name: "Read a chapter", section: "Habits", x: 70, y: 282 },
-  {
-    time: "09:15",
-    name: "Finish the first draft",
-    section: "Checklist",
-    x: 192,
-    y: 243,
-  },
-  {
-    time: "12:30",
-    name: "Log rice and dal",
-    section: "Food diary",
-    x: 323,
-    y: 251,
-  },
-  {
-    time: "17:00",
-    name: "Record three bench sets",
-    section: "Gym diary",
-    x: 424,
-    y: 201,
-  },
-  {
-    time: "18:20",
-    name: "Take an evening walk",
-    section: "Steps",
-    x: 550,
-    y: 172,
-  },
-] as const;
-
-function SampleDay() {
-  const [index, setIndex] = useState(0);
-  const stop = stops[index];
-  return (
-    <figure className="dayIllustration" aria-label="Interactive sample day">
-      <div className="dayPrint">
-        <div className="printCaption">
-          <span>Sample day</span>
-          <span>
-            {stops[0].time} – {stops[stops.length - 1].time}
-          </span>
-        </div>
-        <DayLandscape points={stops} active={index} />
-      </div>
-      <figcaption>
-        <div className="sampleMoment" aria-live="polite" aria-atomic="true">
-          <span>
-            {stop.time} <span aria-hidden="true">/</span> {stop.section}
-          </span>
-          <strong>{stop.name}</strong>
-        </div>
-        <div className="sampleControls">
-          <button
-            type="button"
-            aria-label="Previous sample activity"
-            onClick={() => setIndex((index + stops.length - 1) % stops.length)}
-          >
-            <ChevronLeft size={17} />
-          </button>
-          <span aria-hidden="true">
-            {index + 1} / {stops.length}
-          </span>
-          <button
-            type="button"
-            aria-label="Next sample activity"
-            onClick={() => setIndex((index + 1) % stops.length)}
-          >
-            <ChevronRight size={17} />
-          </button>
-        </div>
-      </figcaption>
-    </figure>
-  );
-}
 
 export function Welcome({
   day,
   onOpenToday,
+  account,
 }: {
   day: string;
   onOpenToday: () => void;
+  account: boolean;
 }) {
-  const date = day
-    ? new Intl.DateTimeFormat(undefined, {
-        weekday: "long",
-        month: "long",
-        day: "numeric",
-      }).format(new Date(day + "T12:00:00"))
-    : "Daily journal";
   return (
-    <div className="cover">
-      <header className="coverHead">
-        <div className="coverBrand">
+    <div className="frontDoor">
+      <header className="masthead">
+        <div className="brandLock">
           <Wordmark home />
           <span>Daily journal</span>
         </div>
-        <div className="coverNav">
-          <a href="/readme.html">
-            Project guide <ArrowUpRight size={15} />
+        <div>
+          <a className="guideNav" href="/readme.html">
+            Field guide
           </a>
+          <a href="/login">{account ? "Your account" : "Sign in"}</a>
           <ThemeSwitch />
         </div>
       </header>
-      <main className="coverMain">
-        <section className="coverHero" aria-labelledby="cover-title">
-          <div className="coverIntro">
-            <p className="coverDate">
-              <span aria-hidden="true" />
-              {date}
-            </p>
-            <h1 id="cover-title">
-              A journal
+      <main className="frontMain">
+        <div className="frontSpread">
+          <section className="frontCopy">
+            {day && (
+              <p className="folioLabel">
+                {new Intl.DateTimeFormat(undefined, {
+                  weekday: "long",
+                  day: "numeric",
+                  month: "long",
+                  year: "numeric",
+                }).format(new Date(day + "T12:00:00"))}
+              </p>
+            )}
+            <h1>
+              The daily
               <br />
-              <em>for today.</em>
+              <em>logbook.</em>
             </h1>
-            <p className="coverLead">
-              Plan a task, record a workout, log a meal. Keep the small things
-              together and see your year take shape.
+            <p className="standfirst">
+              A place for what you planned, what you lifted and how you looked
+              after yourself today.
             </p>
-            <div className="coverActions">
-              <a className="coverPrimary" href="#Today" onClick={onOpenToday}>
-                Open today’s journal <ArrowRight size={18} />
+            <div className="frontActions">
+              <a href="#Today" onClick={onOpenToday} className="solidLink">
+                <BookOpen size={17} />
+                Open today’s journal
               </a>
-              <a className="coverSecondary" href="#Progress">
-                <Grid2X2 size={17} /> View heatmaps
+              <a className="underLink" href="#Progress">
+                See my heatmaps
               </a>
             </div>
-          </div>
-          <SampleDay />
-        </section>
-        <nav className="coverIndex" aria-label="Journal sections">
-          <h2>Your journal</h2>
-          <div className="sectionLinks">
-            {sections.map(({ route, title, detail, icon: Icon }) => (
-              <a key={route} href={"#" + route}>
-                <Icon size={22} strokeWidth={1.6} />
+          </section>
+          <JournalSpread />
+        </div>
+        <nav className="frontIndex" aria-label="Journal shortcuts">
+          <h2>Open to a section</h2>
+          <div>
+            {sections.map(({ route, title, detail, Icon }) => (
+              <a href={"#" + route} key={route}>
+                <Icon size={21} />
                 <strong>{title}</strong>
                 <span>{detail}</span>
-                <ArrowUpRight className="sectionArrow" size={14} />
               </a>
             ))}
           </div>
         </nav>
       </main>
+      <footer className="frontFoot">
+        <span>UPA · Personal journal</span>
+        <a href="/readme.html">How the journal works</a>
+      </footer>
     </div>
   );
 }

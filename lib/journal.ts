@@ -1,10 +1,19 @@
-export type Category = "Tasks" | "Habits" | "Gym" | "Food" | "Steps";
+export type Category =
+  | "Tasks"
+  | "Habits"
+  | "Gym"
+  | "Food"
+  | "Steps"
+  | "Water"
+  | "Supplements";
 export const categories: Category[] = [
   "Tasks",
   "Habits",
   "Gym",
   "Food",
   "Steps",
+  "Water",
+  "Supplements",
 ];
 export type Schedule = {
   kind: "once" | "daily" | "weekdays" | "weekly" | "interval";
@@ -88,7 +97,26 @@ export type Meal = {
   notes: string;
   foods: Food[];
 };
+export type WaterEntry = { id: string; date: string; ml: number; time: string };
+export type Supplement = {
+  id: string;
+  name: string;
+  start: string;
+  retired: string | null;
+  taken: string[];
+};
+export const waterTotal = (j: Journal, day: string) =>
+  (j.water ?? []).reduce(
+    (sum, entry) => (entry.date === day ? sum + entry.ml : sum),
+    0,
+  );
+export const supplementOn = (item: Supplement, day: string) =>
+  item.taken.includes(day) ||
+  (item.start <= day && (!item.retired || day < item.retired));
+
 export type Journal = {
+  water?: WaterEntry[];
+  supplements?: Supplement[];
   walks?: Walk[];
   tasks: Task[];
   checks: Completion[];
@@ -107,6 +135,8 @@ export type Journal = {
   };
 };
 export const blank = (): Journal => ({
+  water: [],
+  supplements: [],
   tasks: [],
   checks: [],
   steps: [],
@@ -218,6 +248,8 @@ export function activity(j: Journal) {
       Gym: [],
       Food: [],
       Steps: [],
+      Water: [],
+      Supplements: [],
     };
     day[c].push({ id: key, name });
     map.set(d, day);
@@ -252,6 +284,16 @@ export function activity(j: Journal) {
         " steps · " +
         (walk.source === "phone" ? "Phone estimate" : "Manual entry"),
     );
+  for (const entry of j.water ?? [])
+    add(
+      entry.date,
+      "Water",
+      entry.id,
+      entry.ml.toLocaleString() + " mL of water",
+    );
+  for (const item of j.supplements ?? []) {
+    for (const date of item.taken) add(date, "Supplements", item.id, item.name);
+  }
   return map;
 }
 export function streak(h: Habit, done: Set<string>, today = dateKey()) {
@@ -337,6 +379,7 @@ export function replace<T extends { id: string }>(items: T[], item: T) {
 }
 
 export function scopeCategory(j: Journal, scope: string): Category {
+  if (scope.startsWith("supplement:")) return "Supplements";
   if (scope.startsWith("task:")) return "Tasks";
   if (scope.startsWith("exercise:")) return "Gym";
   if (scope.startsWith("food:")) return "Food";
@@ -345,6 +388,10 @@ export function scopeCategory(j: Journal, scope: string): Category {
     : "Habits";
 }
 export function scopeName(j: Journal, scope: string) {
+  if (scope.startsWith("supplement:"))
+    return (
+      j.supplements?.find((s) => s.id === scope.slice(11))?.name ?? "Supplement"
+    );
   if (scope.startsWith("task:"))
     return j.tasks.find((t) => t.id === scope.slice(5))?.name ?? "Task";
   if (scope.startsWith("exercise:") || scope.startsWith("food:"))
@@ -353,6 +400,7 @@ export function scopeName(j: Journal, scope: string) {
 }
 export function scopeMatch(j: Journal, scope: string, key: string) {
   if (scope === "Master" || categories.includes(scope as Category)) return true;
+  if (scope.startsWith("supplement:")) return key === scope.slice(11);
   if (scope.startsWith("task:")) return key === scope.slice(5);
   if (scope.startsWith("exercise:"))
     return !!j.workouts

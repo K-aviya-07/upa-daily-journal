@@ -4,6 +4,7 @@ import { ChartNoAxesColumn, ChevronLeft, ChevronRight } from "lucide-react";
 import {
   type Journal,
   activity,
+  waterTotal,
   dateKey,
   dates,
   shift,
@@ -15,6 +16,7 @@ type Metric =
   | "Active categories"
   | "Steps"
   | "Logged calories"
+  | "Water"
   | "Working sets";
 export function Trends({
   j,
@@ -34,19 +36,23 @@ export function Trends({
     end = shift(day > dateKey() ? dateKey() : day, -offset * range),
     days = dates(shift(end, 1 - range), end);
   const scope =
-    metric === "Steps"
-      ? "Steps"
-      : metric === "Logged calories"
-        ? "Food"
-        : metric === "Working sets"
-          ? "Gym"
-          : "Master";
+    metric === "Water"
+      ? "Water"
+      : metric === "Steps"
+        ? "Steps"
+        : metric === "Logged calories"
+          ? "Food"
+          : metric === "Working sets"
+            ? "Gym"
+            : "Master";
   function reading(d: string) {
     switch (metric) {
       case "Active categories":
         return j.prefs.categories.filter(
           (c) => (timeline.get(d)?.[c].length ?? 0) > 0,
         ).length;
+      case "Water":
+        return waterTotal(j, d) || null;
       case "Steps": {
         const w = (j.walks ?? []).filter((v) => v.date === d);
         return w.length ? w.reduce((s, x) => s + x.count, 0) : null;
@@ -99,6 +105,7 @@ export function Trends({
         {
           "Active categories": "categories",
           Steps: "steps",
+          Water: "mL logged",
           "Logged calories": "kcal logged",
           "Working sets": "working sets",
         }[metric];
@@ -117,6 +124,7 @@ export function Trends({
           {[
             "Active categories",
             "Steps",
+            "Water",
             "Working sets",
             ...(j.prefs.calories ? ["Logged calories"] : []),
           ].map((k) => (

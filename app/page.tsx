@@ -2,6 +2,8 @@
 import { useState, useEffect, useMemo, type ReactNode } from "react";
 import {
   Sun,
+  Droplets,
+  Bell,
   Footprints,
   CheckSquare,
   Repeat2,
@@ -27,6 +29,7 @@ import {
 } from "lucide-react";
 import {
   type Journal,
+  waterTotal,
   type Task,
   type Habit,
   type Workout,
@@ -64,6 +67,12 @@ import { Welcome } from "@/components/welcome";
 import { Trends } from "@/components/trends";
 import { useWalking, Walking } from "@/components/walking";
 import { useJournal } from "@/components/use-journal";
+import { WaterLog, SupplementList } from "@/components/daily-care";
+import {
+  useWaterReminder,
+  ReminderSettings,
+} from "@/components/water-reminder";
+import { JournalLoading } from "@/components/journal-loading";
 const pages = [
   "Today",
   "Checklist",
@@ -72,6 +81,7 @@ const pages = [
   "Food",
   "Progress",
   "Steps",
+  "Water",
   "Settings",
 ] as const;
 type Page = (typeof pages)[number];
@@ -83,6 +93,7 @@ const icons = {
   Food: Utensils,
   Progress: Grid2X2,
   Steps: Footprints,
+  Water: Droplets,
   Settings,
 };
 type Dialog =
@@ -144,16 +155,27 @@ export default function App() {
     [summary, setSummary] = useState("Week"),
     [msg, setMsg] = useState("");
   const tracker = useWalking();
-  const [welcome, setWelcome] = useState(true);
+  const [welcome, setWelcome] = useState<boolean | null>(null);
+  const reminder = useWaterReminder(
+    welcome === false && (mode === "local" || mode === "account"),
+  );
+  const [gymSupplements, setGymSupplements] = useState(false);
   const today = dateKey();
   useEffect(() => {
     setDay(dateKey());
     function location() {
       const n = decodeURIComponent(window.location.hash.slice(1));
       setWelcome(!n || n === "Welcome");
+      setGymSupplements(n === "Gym/Supplements");
       window.scrollTo(0, 0);
       setDialog(null);
-      setPage(pages.includes(n as Page) ? (n as Page) : "Today");
+      setPage(
+        n === "Gym/Supplements"
+          ? "Gym"
+          : pages.includes(n as Page)
+            ? (n as Page)
+            : "Today",
+      );
       setQ("");
       setMenu(false);
     }
@@ -167,6 +189,13 @@ export default function App() {
       return () => clearTimeout(t);
     }
   }, [msg]);
+  function openSupplements() {
+    window.location.hash = "Gym/Supplements";
+    setGymSupplements(true);
+    setPage("Gym");
+    setDialog(null);
+    setMenu(false);
+  }
   function nav(p: Page) {
     setWelcome(false);
     window.location.hash = p;
@@ -190,11 +219,16 @@ export default function App() {
     document.addEventListener("keydown", escape);
     return () => document.removeEventListener("keydown", escape);
   }, [menu]);
+  if (welcome === null) return <JournalLoading />;
   if (welcome)
     return (
-      <Welcome day={day ? today : ""} onOpenToday={() => setDay(dateKey())} />
+      <Welcome
+        account={mode === "account"}
+        day={day ? today : ""}
+        onOpenToday={() => setDay(dateKey())}
+      />
     );
-  if (!day) return <div className="boot">Opening UPA…</div>;
+  if (!day) return <JournalLoading />;
   const dayEvents = events.get(day),
     tasks = j.tasks.filter((t) => scheduled(t.schedule, t.date, day)),
     habits = j.habits.filter((h) => habitDue(h, day)),
@@ -213,6 +247,22 @@ export default function App() {
       if (close) setDialog(null);
       setMsg(message);
     }
+  }
+  async function logGlass(date: string) {
+    if (date > dateKey()) return false;
+    const now = new Date();
+    const ok = await commit({
+      ...j,
+      water: [
+        ...(j.water ?? []),
+        { id: id(), date, ml: 250, time: now.toTimeString().slice(0, 5) },
+      ],
+    });
+    if (ok) {
+      setMsg("250 mL of water logged");
+      if (date === dateKey() && reminder.alarm.due) reminder.dismiss();
+    }
+    return ok;
   }
   function toggle(kind: "tasks" | "habits", key: string, d: string) {
     if (d > today) return;
@@ -269,7 +319,13 @@ export default function App() {
   function openDay(date: string, scope: string) {
     setDialog({ type: "day", date, scope });
   }
-  function editEvent(c: Category, key: string) {
+  function editEvent(c: Category, key: string, date: string) {
+    if (c === "Water" || c === "Supplements") {
+      setDay(date);
+      if (c === "Water") nav("Water");
+      else openSupplements();
+      return;
+    }
     if (c === "Steps") {
       const w = j.walks?.find((w) => w.id === key);
       if (w) setDay(w.date);
@@ -602,8 +658,12 @@ export default function App() {
       <aside className={menu ? "shown" : ""}>
         <Wordmark />
         <div className="sidebarNav">
-          <small>Workspace</small>
-          {pages.filter((p) => p !== "Settings").map(navItem)}
+          <small>Daily journal</small>
+          {(["Today", "Checklist", "Habits"] as Page[]).map(navItem)}
+          <small>Training & health</small>
+          {(["Gym", "Food", "Water", "Steps"] as Page[]).map(navItem)}
+          <small>Review</small>
+          {navItem("Progress")}
         </div>
         <div className="sideFoot">
           {navItem("Settings")}
@@ -636,7 +696,7 @@ export default function App() {
               <Menu size={20} />
             </button>
             <PanelLeft className="desktop" size={16} />
-            Workspace <span>/</span>
+            My journal <span>/</span>
             <b>{page}</b>
           </div>
           <div className="topActions">
@@ -671,7 +731,7 @@ export default function App() {
               <h1>
                 {page === "Today"
                   ? day === today
-                    ? "Today"
+                    ? "Today’s log"
                     : "Day overview"
                   : page === "Gym"
                     ? "Gym diary"
@@ -695,39 +755,88 @@ export default function App() {
             </div>
           )}
           {mode === "loading" ? (
-            <p>Opening your journal…</p>
+            <JournalLoading small />
           ) : mode === "error" ? null : (
             <div inert={busy}>
               {page === "Today" && (
                 <>
                   <div className="todayLayout">
                     {dateBand}
-                    <button
-                      className="walkShortcut"
-                      onClick={() => nav("Steps")}
-                    >
-                      <Footprints size={19} />
-                      <span>Step tracker</span>
-                      <strong>
-                        {tracker.running
-                          ? "Counting walk"
-                          : (j.walks ?? [])
-                              .filter((w) => w.date === day)
-                              .reduce((n, w) => n + w.count, 0)
-                              .toLocaleString() + " logged steps"}
-                      </strong>
-                      <ChevronRight size={16} />
-                    </button>
-                    <Heatmap
-                      key={day.slice(0, 4)}
-                      j={j}
-                      day={day}
-                      mode="Master"
-                      compact
-                      openDay={openDay}
-                    />
+                    <div className="dailyStats" aria-label="Daily totals">
+                      <button onClick={() => nav("Checklist")}>
+                        <CheckSquare />
+                        <span>Checklist</span>
+                        <b>
+                          {finished}
+                          <small> / {tasks.length + habits.length}</small>
+                        </b>
+                      </button>
+                      <button onClick={() => nav("Gym")}>
+                        <Dumbbell />
+                        <span>Gym sessions</span>
+                        <b>
+                          {work.filter((w) => w.status === "complete").length}
+                        </b>
+                      </button>
+                      <button onClick={() => nav("Water")}>
+                        <Droplets />
+                        <span>Water</span>
+                        <b>
+                          {waterTotal(j, day).toLocaleString()}
+                          <small> mL</small>
+                        </b>
+                      </button>
+                      <button
+                        aria-label="Open step tracker"
+                        onClick={() => nav("Steps")}
+                      >
+                        <Footprints />
+                        <span>Step tracker</span>
+                        <b>
+                          {tracker.running
+                            ? "Counting"
+                            : (j.walks ?? [])
+                                .filter((w) => w.date === day)
+                                .reduce((n, w) => n + w.count, 0)
+                                .toLocaleString()}
+                        </b>
+                      </button>
+                    </div>
                     <div className="dashboardGrid">
-                      {checklist(false)}
+                      <div className="stack">
+                        {checklist(false)}
+                        <section className="logPanel waterQuick">
+                          <h2>
+                            <Droplets size={19} />
+                            Water
+                          </h2>
+                          <p>
+                            {waterTotal(j, day).toLocaleString()} mL logged for
+                            this date.
+                          </p>
+                          <div className="logButtons">
+                            <button
+                              disabled={day > today}
+                              onClick={() => logGlass(day)}
+                            >
+                              Add 250 mL
+                            </button>
+                            <button
+                              className="textBtn"
+                              onClick={() => nav("Water")}
+                            >
+                              Log & reminders
+                            </button>
+                          </div>
+                        </section>
+                        <SupplementList
+                          compact
+                          j={j}
+                          day={day}
+                          save={commit}
+                          onOpen={openSupplements}
+                        />
+                      </div>
                       <div className="stack">
                         <Panel
                           title="Gym diary"
@@ -805,6 +914,14 @@ export default function App() {
                         </Panel>
                       </div>
                     </div>
+                    <Heatmap
+                      key={day.slice(0, 4)}
+                      j={j}
+                      day={day}
+                      mode="Master"
+                      compact
+                      openDay={openDay}
+                    />
                     <button className="textBtn" onClick={() => nav("Progress")}>
                       View activity heatmaps <ChevronRight size={15} />
                     </button>
@@ -1008,6 +1125,33 @@ export default function App() {
                 </>
               )}
               {page === "Gym" && (
+                <nav className="diaryTabs" aria-label="Gym diary sections">
+                  <a
+                    href="#Gym"
+                    aria-current={!gymSupplements ? "page" : undefined}
+                  >
+                    Workout diary
+                  </a>
+                  <a
+                    href="#Gym/Supplements"
+                    aria-current={gymSupplements ? "page" : undefined}
+                  >
+                    Supplements
+                  </a>
+                </nav>
+              )}
+              {page === "Gym" && gymSupplements && (
+                <>
+                  <SupplementList j={j} day={day} save={commit} />
+                  <Heatmap
+                    j={j}
+                    day={day}
+                    mode="Supplements"
+                    openDay={openDay}
+                  />
+                </>
+              )}
+              {page === "Gym" && !gymSupplements && (
                 <>
                   <div className="toolbar">
                     {search("Search workouts or exercises")}
@@ -1193,6 +1337,15 @@ export default function App() {
                   <Heatmap j={j} day={day} mode="Food" openDay={openDay} />
                 </>
               )}
+              {page === "Water" && (
+                <>
+                  <div className="careColumns">
+                    <WaterLog j={j} day={day} save={commit} />
+                    <ReminderSettings reminder={reminder} />
+                  </div>
+                  <Heatmap j={j} day={day} mode="Water" openDay={openDay} />
+                </>
+              )}
               {page === "Steps" && (
                 <>
                   <Walking j={j} day={day} tracker={tracker} commit={commit} />
@@ -1234,6 +1387,16 @@ export default function App() {
                           ].map((n) => (
                             <option key={n} value={"exercise:" + n}>
                               {n}
+                            </option>
+                          ))}
+                        </optgroup>
+                        <optgroup label="Supplements">
+                          {(j.supplements ?? []).map((item) => (
+                            <option
+                              key={item.id}
+                              value={"supplement:" + item.id}
+                            >
+                              {item.name}
                             </option>
                           ))}
                         </optgroup>
@@ -1306,12 +1469,18 @@ export default function App() {
                                   ? (j.walks ?? [])
                                       .filter((w) => w.date === d)
                                       .reduce((sum, w) => sum + w.count, 0)
-                                  : v[c].length),
+                                  : c === "Water"
+                                    ? waterTotal(j, d)
+                                    : v[c].length),
                             0,
                           );
                         return (
                           <span key={c}>
-                            {c === "Food" ? "Days with meals" : c}
+                            {c === "Food"
+                              ? "Days with meals"
+                              : c === "Water"
+                                ? "Water (mL)"
+                                : c}
                             <b>{total}</b>
                           </span>
                         );
@@ -1383,6 +1552,19 @@ export default function App() {
                       Show calorie totals
                     </label>
                   </Panel>
+                  <Panel title="Account" icon={<BookOpen size={18} />}>
+                    <p>
+                      {mode === "account"
+                        ? "Your private journal is connected."
+                        : "Your journal is saved in this browser."}
+                    </p>
+                    <a className="underLink" href="/login">
+                      {mode === "account"
+                        ? "Manage sign-in"
+                        : "Sign in to your account"}
+                    </a>
+                  </Panel>
+                  <ReminderSettings reminder={reminder} />
                   <Panel
                     title="Data and privacy"
                     icon={<NotebookPen size={18} />}
@@ -1421,7 +1603,12 @@ export default function App() {
                               "Permanently erase all of your journal entries, saved routines and preferences?",
                             )
                           )
-                            void save(blank(), "Journal cleared", false);
+                            void commit(blank()).then((ok) => {
+                              if (ok) {
+                                reminder.stop();
+                                setMsg("Journal cleared");
+                              }
+                            });
                         }}
                       >
                         Erase journal data
@@ -1439,6 +1626,28 @@ export default function App() {
           navItem,
         )}
       </nav>
+      {reminder.alarm.enabled && reminder.alarm.due && (
+        <section
+          className="waterNudge"
+          role="region"
+          aria-label="Water reminder"
+        >
+          <div role="status">
+            <Bell size={18} />
+            <strong>Time for a water break</strong>
+          </div>
+          <div className="logButtons">
+            <button
+              className="primary"
+              disabled={busy}
+              onClick={() => logGlass(dateKey())}
+            >
+              Log 250 mL
+            </button>
+            <button onClick={reminder.dismiss}>Dismiss</button>
+          </div>
+        </section>
+      )}
       {msg && (
         <div className="toast" role="status">
           <Check size={15} />
@@ -1473,6 +1682,8 @@ export default function App() {
                   ["Habit", Repeat2, () => setDialog({ type: "habit" })],
                   ["Workout", Dumbbell, startWorkout],
                   ["Meal", Utensils, () => addMeal()],
+                  ["Water", Droplets, () => nav("Water")],
+                  ["Supplement checklist", ListChecks, openSupplements],
                 ].map(([n, I, go]) => {
                   const Icon = I as typeof Sun;
                   return (
@@ -1648,7 +1859,7 @@ export default function App() {
                           <button
                             key={e.id + k}
                             className="record"
-                            onClick={() => editEvent(c, e.id)}
+                            onClick={() => editEvent(c, e.id, dialog.date)}
                           >
                             {e.name}
                             <ChevronRight size={15} />

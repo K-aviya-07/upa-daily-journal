@@ -33,7 +33,28 @@ export function useJournal() {
           categories: [...saved.prefs.categories, "Steps"],
         };
       }
-      set({ ...saved, walks: saved.walks ?? [] });
+      const allPrevious = ["Tasks", "Habits", "Gym", "Food", "Steps"] as const;
+      if (
+        !saved.water &&
+        allPrevious.every((c) => saved.prefs.categories.includes(c))
+      ) {
+        saved.prefs = {
+          ...saved.prefs,
+          categories: [
+            ...new Set([
+              ...saved.prefs.categories,
+              "Water",
+              "Supplements",
+            ] as const),
+          ],
+        };
+      }
+      set({
+        ...saved,
+        walks: saved.walks ?? [],
+        water: saved.water ?? [],
+        supplements: saved.supplements ?? [],
+      });
       revision.current = doc?.revision ?? 0;
       setMode(data.mode);
       setError("");

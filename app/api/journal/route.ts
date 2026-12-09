@@ -38,7 +38,12 @@ export async function PUT(req: Request) {
     !Number.isSafeInteger(revision) ||
     revision < 0 ||
     !journal ||
-    !Object.keys(blank()).every((k) => k in journal)
+    typeof journal !== "object" ||
+    !Object.keys(blank()).every(
+      (k) => k === "water" || k === "supplements" || k in journal,
+    ) ||
+    (journal.water !== undefined && !Array.isArray(journal.water)) ||
+    (journal.supplements !== undefined && !Array.isArray(journal.supplements))
   )
     return new Response(null, { status: 400 });
   const document = JSON.stringify(journal);
