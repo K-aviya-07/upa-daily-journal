@@ -71,7 +71,7 @@ export function Logomark({ animated = false }: { animated?: boolean }) {
       />
       <path
         className="bookRibbon"
-        fill="#e98558"
+        fill="#ffda32"
         d="M34 14.5c1.8-1.8 3.8-3.5 6-5v10l-3.2-.4-2.8 4.3z"
       />
     </svg>

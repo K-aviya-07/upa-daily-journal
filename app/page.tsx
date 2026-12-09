@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useMemo, type ReactNode } from "react";
+import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   Sun,
   Droplets,
@@ -26,6 +26,7 @@ import {
   ListChecks,
   Copy,
   SquarePen,
+  X,
 } from "lucide-react";
 import {
   type Journal,
@@ -63,6 +64,7 @@ import { WorkoutEditor, workoutBlank } from "@/components/workout-editor";
 import { MealEditor } from "@/components/meal-editor";
 import { Heatmap } from "@/components/activity-map";
 import { Wordmark, ThemeSwitch } from "@/components/identity";
+import { AccountLink } from "@/components/account-link";
 import { Welcome } from "@/components/welcome";
 import { Trends } from "@/components/trends";
 import { useWalking, Walking } from "@/components/walking";
@@ -144,7 +146,7 @@ function Quick({
   );
 }
 export default function App() {
-  const { j, mode, busy, error, commit, load } = useJournal();
+  const { j, mode, email, busy, error, commit, load } = useJournal();
   const [page, setPage] = useState<Page>("Today"),
     [day, setDay] = useState(""),
     [dialog, setDialog] = useState<Dialog>(null),
@@ -154,6 +156,8 @@ export default function App() {
     [map, setMap] = useState("Master"),
     [summary, setSummary] = useState("Week"),
     [msg, setMsg] = useState("");
+  const menuPanel = useRef<HTMLElement>(null);
+  const menuTrigger = useRef<HTMLButtonElement>(null);
   const tracker = useWalking();
   const [welcome, setWelcome] = useState<boolean | null>(null);
   const reminder = useWaterReminder(
@@ -213,17 +217,50 @@ export default function App() {
   }, [j.prefs.largeText]);
   useEffect(() => {
     if (!menu) return;
-    function escape(e: KeyboardEvent) {
-      if (e.key === "Escape") setMenu(false);
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const mobile = window.matchMedia("(max-width:760px)");
+    const closeOnDesktop = () => {
+      if (!mobile.matches) setMenu(false);
+    };
+    menuPanel.current
+      ?.querySelector<HTMLButtonElement>(".drawerClose")
+      ?.focus();
+    function handleKey(e: KeyboardEvent) {
+      if (e.key === "Escape") {
+        setMenu(false);
+        return;
+      }
+      if (e.key !== "Tab") return;
+      const controls = menuPanel.current?.querySelectorAll<HTMLElement>(
+        "a[href],button:not([disabled])",
+      );
+      if (!controls?.length) return;
+      const first = controls[0],
+        last = controls[controls.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
     }
-    document.addEventListener("keydown", escape);
-    return () => document.removeEventListener("keydown", escape);
+    mobile.addEventListener("change", closeOnDesktop);
+    document.addEventListener("keydown", handleKey);
+    return () => {
+      document.removeEventListener("keydown", handleKey);
+      mobile.removeEventListener("change", closeOnDesktop);
+      document.body.style.overflow = previousOverflow;
+      menuTrigger.current?.focus({ preventScroll: true });
+    };
   }, [menu]);
   if (welcome === null) return <JournalLoading />;
   if (welcome)
     return (
       <Welcome
-        account={mode === "account"}
+        mode={mode}
+        email={email}
         day={day ? today : ""}
         onOpenToday={() => setDay(dateKey())}
       />
@@ -346,13 +383,15 @@ export default function App() {
     const done = doneTask(t.id, d);
     return (
       <div className="listItem" key={t.id + d}>
-        <input
-          type="checkbox"
-          aria-label={"Complete " + t.name}
-          disabled={d > today || busy}
-          checked={done}
-          onChange={() => toggle("tasks", t.id, d)}
-        />
+        <label className="taskTick">
+          <input
+            type="checkbox"
+            aria-label={"Complete " + t.name}
+            disabled={d > today || busy}
+            checked={done}
+            onChange={() => toggle("tasks", t.id, d)}
+          />
+        </label>
         <div className="grow">
           <button
             className={"entryName " + (done ? "done" : "")}
@@ -410,13 +449,15 @@ export default function App() {
     const done = doneHabit(h.id, d);
     return (
       <div className="listItem" key={h.id}>
-        <input
-          aria-label={"Complete " + h.name}
-          type="checkbox"
-          checked={done}
-          disabled={d > today}
-          onChange={() => toggle("habits", h.id, d)}
-        />
+        <label className="taskTick">
+          <input
+            aria-label={"Complete " + h.name}
+            type="checkbox"
+            checked={done}
+            disabled={d > today}
+            onChange={() => toggle("habits", h.id, d)}
+          />
+        </label>
         <button
           className={"entryName " + (done ? "done" : "")}
           onClick={() => setDialog({ type: "habit", item: h })}
@@ -615,7 +656,19 @@ export default function App() {
         {!full && (
           <div className="panelFooter">
             <span>
-              {finished} of {tasks.length + habits.length} complete
+              {tasks.length + habits.length > 0 && (
+                <progress
+                  aria-label="Checklist completion"
+                  max={tasks.length + habits.length}
+                  value={finished}
+                />
+              )}
+              {tasks.length + habits.length
+                ? finished +
+                  " of " +
+                  (tasks.length + habits.length) +
+                  " complete"
+                : "No items scheduled"}
             </span>
             <button className="textBtn" onClick={() => nav("Checklist")}>
               Open checklist
@@ -655,8 +708,24 @@ export default function App() {
       >
         Skip to journal
       </a>
-      <aside className={menu ? "shown" : ""}>
-        <Wordmark />
+      <aside
+        ref={menuPanel}
+        id="journal-navigation"
+        role={menu ? "dialog" : undefined}
+        aria-modal={menu || undefined}
+        aria-label="Journal navigation"
+        className={menu ? "shown" : ""}
+      >
+        <div className="drawerBrand">
+          <Wordmark />
+          <button
+            className="drawerClose icon"
+            aria-label="Close navigation"
+            onClick={() => setMenu(false)}
+          >
+            <X size={20} />
+          </button>
+        </div>
         <div className="sidebarNav">
           <small>Daily journal</small>
           {(["Today", "Checklist", "Habits"] as Page[]).map(navItem)}
@@ -684,10 +753,12 @@ export default function App() {
           onClick={() => setMenu(false)}
         />
       )}
-      <div className="main">
+      <div className="main" inert={menu}>
         <header className="topbar">
           <div className="crumb">
             <button
+              ref={menuTrigger}
+              aria-controls="journal-navigation"
               className="mobileMenu icon"
               aria-label="Open navigation menu"
               aria-expanded={menu}
@@ -696,17 +767,19 @@ export default function App() {
               <Menu size={20} />
             </button>
             <PanelLeft className="desktop" size={16} />
-            My journal <span>/</span>
+            <span className="crumbPrefix">My journal /</span>
             <b>{page}</b>
           </div>
           <div className="topActions">
+            <AccountLink mode={mode} email={email} />
             <ThemeSwitch />
             <button
               className="primary"
+              aria-label="Quick add"
               onClick={() => setDialog({ type: "quick" })}
             >
               <Plus size={16} />
-              Quick add
+              <span className="quickAddText">Quick add</span>
             </button>
           </div>
         </header>
@@ -762,49 +835,51 @@ export default function App() {
                 <>
                   <div className="todayLayout">
                     {dateBand}
-                    <div className="dailyStats" aria-label="Daily totals">
-                      <button onClick={() => nav("Checklist")}>
-                        <CheckSquare />
-                        <span>Checklist</span>
-                        <b>
-                          {finished}
-                          <small> / {tasks.length + habits.length}</small>
-                        </b>
-                      </button>
-                      <button onClick={() => nav("Gym")}>
-                        <Dumbbell />
-                        <span>Gym sessions</span>
-                        <b>
-                          {work.filter((w) => w.status === "complete").length}
-                        </b>
-                      </button>
-                      <button onClick={() => nav("Water")}>
-                        <Droplets />
-                        <span>Water</span>
-                        <b>
-                          {waterTotal(j, day).toLocaleString()}
-                          <small> mL</small>
-                        </b>
-                      </button>
-                      <button
-                        aria-label="Open step tracker"
-                        onClick={() => nav("Steps")}
-                      >
-                        <Footprints />
-                        <span>Step tracker</span>
-                        <b>
-                          {tracker.running
-                            ? "Counting"
-                            : (j.walks ?? [])
-                                .filter((w) => w.date === day)
-                                .reduce((n, w) => n + w.count, 0)
-                                .toLocaleString()}
-                        </b>
-                      </button>
+                    <div className="todayFocus">
+                      <div className="firstList">{checklist(false)}</div>
+                      <div className="dailyStats" aria-label="Daily totals">
+                        <button onClick={() => nav("Checklist")}>
+                          <CheckSquare />
+                          <span>Checklist</span>
+                          <b>
+                            {finished}
+                            <small> / {tasks.length + habits.length}</small>
+                          </b>
+                        </button>
+                        <button onClick={() => nav("Gym")}>
+                          <Dumbbell />
+                          <span>Gym sessions</span>
+                          <b>
+                            {work.filter((w) => w.status === "complete").length}
+                          </b>
+                        </button>
+                        <button onClick={() => nav("Water")}>
+                          <Droplets />
+                          <span>Water</span>
+                          <b>
+                            {waterTotal(j, day).toLocaleString()}
+                            <small> mL</small>
+                          </b>
+                        </button>
+                        <button
+                          aria-label="Open step tracker"
+                          onClick={() => nav("Steps")}
+                        >
+                          <Footprints />
+                          <span>Step tracker</span>
+                          <b>
+                            {tracker.running
+                              ? "Counting"
+                              : (j.walks ?? [])
+                                  .filter((w) => w.date === day)
+                                  .reduce((n, w) => n + w.count, 0)
+                                  .toLocaleString()}
+                          </b>
+                        </button>
+                      </div>
                     </div>
                     <div className="dashboardGrid">
                       <div className="stack">
-                        {checklist(false)}
                         <section className="logPanel waterQuick">
                           <h2>
                             <Droplets size={19} />
@@ -1558,6 +1633,11 @@ export default function App() {
                         ? "Your private journal is connected."
                         : "Your journal is saved in this browser."}
                     </p>
+                    {mode === "account" && email && (
+                      <p className="settingsEmail">
+                        <strong>Email</strong> {email}
+                      </p>
+                    )}
                     <a className="underLink" href="/login">
                       {mode === "account"
                         ? "Manage sign-in"
@@ -1621,7 +1701,7 @@ export default function App() {
           )}
         </main>
       </div>
-      <nav className="bottomNav">
+      <nav className="bottomNav" aria-label="Quick navigation" inert={menu}>
         {(["Today", "Checklist", "Gym", "Food", "Progress"] as Page[]).map(
           navItem,
         )}

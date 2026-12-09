@@ -20,24 +20,24 @@
     <style>
       :root {
         color-scheme: light dark;
-        --paper: light-dark(#f8f6ef, #151f1b);
-        --panel: light-dark(#fffdf6, #1c3027);
-        --ink: light-dark(#173a2e, #f1eee3);
-        --sub: light-dark(#465e51, #b7c6b9);
-        --line: light-dark(#bec9bb, #485c50);
-        --accent: light-dark(#9f3b1e, #ffae8f);
-        --soft: light-dark(#eceee1, #293d32);
-        --edge: light-dark(#718777, #849d8e);
-        --level0: light-dark(#eceee4, #2b3931);
-        --level1: light-dark(#dbe6d8, #314d3d);
-        --level2: light-dark(#c0d5bf, #406051);
-        --level3: light-dark(#9fbf9c, #547562);
-        --level4: light-dark(#749e7c, #80a28b);
-        --level5: light-dark(#477455, #a0bda2);
-        --level6: light-dark(#34583f, #bdd2bb);
-        --level7: light-dark(#1c3b2a, #dce6cd);
+        --paper: light-dark(#fff, #090909);
+        --panel: light-dark(#fff, #191919);
+        --ink: light-dark(#181818, #fff);
+        --sub: light-dark(#505050, #c4c4c4);
+        --line: light-dark(#b8b8b8, #4c4c4c);
+        --accent: light-dark(#181818, #ffda32);
+        --highlight: #ffda32;
+        --soft: light-dark(#fff4bb, #413c28);
+        --edge: light-dark(#777, #949494);
+        --level0: light-dark(#eee, #222);
+        --level1: light-dark(#fff4bb, #413c28);
+        --level2: light-dark(#ffe886, #5f5122);
+        --level3: light-dark(#ffda32, #806b24);
+        --level4: light-dark(#d4b433, #a58a28);
+        --level5: light-dark(#a58a1a, #d1af2f);
+        --level6: light-dark(#756214, #efca35);
+        --level7: light-dark(#453b12, #ffe575);
         --sans: "Segoe UI", Arial, sans-serif;
-        --serif: Georgia, "Times New Roman", serif;
         --mono: ui-monospace, Consolas, monospace;
         font: 100%/1.58 var(--sans);
         background: var(--paper);
@@ -124,19 +124,37 @@
       h1,
       h2,
       h3 {
-        font-family: var(--serif);
-        font-weight: 400;
+        font-family: var(--sans);
+        font-weight: 690;
         line-height: 1.12;
         letter-spacing: -0.045em;
       }
       h1 {
         font-size: clamp(3.25rem, 7vw, 6rem);
       }
-      h1 em {
-        color: var(--accent);
+      mark {
+        color: #181818;
+        background: var(--highlight);
+        display: inline-block;
+        padding: 0 0.1em;
+        line-height: 1.12;
+      }
+      a:hover {
+        text-decoration-thickness: 2px;
+      }
+      #openJournal {
+        color: #181818;
+        background: var(--highlight);
+        padding: 4px 14px;
+        border: 1px solid #181818;
+        text-decoration: none;
+        font-weight: 700;
+      }
+      #openJournal:hover {
+        text-decoration: underline;
       }
       h2 {
-        font-size: clamp(2rem, 4vw, 3.1rem);
+        font-size: clamp(1.75rem, 3.3vw, 2.55rem);
         margin: 0 0 16px;
       }
       h3 {
@@ -147,9 +165,9 @@
         padding: clamp(48px, 6vw, 78px) 0 28px;
       }
       .intro h1 {
-        max-width: 14ch;
-        font-size: clamp(3.45rem, 7.8vw, 6.7rem);
-        line-height: 0.98;
+        max-width: 16ch;
+        font-size: clamp(2.85rem, 6.4vw, 5.5rem);
+        line-height: 1.14;
       }
       .intro p {
         max-width: 60ch;
@@ -225,7 +243,8 @@
       }
       .demo {
         background: var(--panel);
-        border: 1px solid var(--line);
+        border: 1px solid var(--ink);
+        border-top: 4px solid var(--highlight);
         padding: clamp(13px, 3vw, 27px);
         margin: 20px 0 0;
       }
@@ -291,15 +310,15 @@
       .lv1,
       .lv2,
       .lv3 {
-        color: light-dark(#102819, white);
+        color: light-dark(#181818, #fff);
       }
-      .lv4 {
-        color: #102819;
+      .lv4,
+      .lv5 {
+        color: #181818;
       }
-      .lv5,
       .lv6,
       .lv7 {
-        color: light-dark(white, #102819);
+        color: light-dark(#fff, #181818);
       }
       fieldset {
         border: 0;
@@ -492,7 +511,7 @@
             d="M3 10c8 0 14 3 19 9v23c-6-6-12-9-19-9zM26 18c5-8 11-13 19-16v23c-7 3-13 8-19 16z"
           />
           <path
-            fill="#e98558"
+            fill="#ffda32"
             d="M34 14.5c1.8-1.8 3.8-3.5 6-5v10l-3.2-.4-2.8 4.3z"
           /></svg
         >UPA</span
@@ -504,7 +523,7 @@
     </header>
     <main>
       <div class="intro">
-        <h1>Your day in <em>one journal.</em></h1>
+        <h1>Your day in <mark>one journal.</mark></h1>
         <p>
           After a workout, you might want to know what you lifted, whether you
           checked off your supplement, or how much water you logged. UPA keeps
@@ -606,15 +625,17 @@
         <details class="workflow" open>
           <summary>Open your account journal</summary>
           <p>
-            Visit the
+            The journal’s top bar has <strong>Sign in</strong> when signed out
+            and <strong>Account</strong> when signed in. Either opens the
             <a
               data-route="/login"
               href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/login"
-              >sign-in page</a
-            >. A signed-in visitor can open the journal immediately. For a new
-            session, continue to ChatGPT sign-in and choose Continue with Google
-            if your account offers it. A private site can show this sign-in step
-            before its cover appears.
+              >account page</a
+            >. Sign in through ChatGPT and choose Continue with Google if your
+            account offers it. Once signed in, the account page shows your email
+            address and your full name when the hosting platform provides it.
+            From there you can open your journal or sign out. A private site may
+            ask you to sign in before loading its cover.
           </p>
         </details>
         <details class="workflow">

@@ -5,6 +5,7 @@ const key = "upa-journal-v1";
 export function useJournal() {
   const [j, set] = useState<Journal>(blank),
     [mode, setMode] = useState("loading"),
+    [email, setEmail] = useState<string | null>(null),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const revision = useRef(0),
@@ -15,6 +16,7 @@ export function useJournal() {
       if (!r.ok) throw Error();
       const data = (await r.json()) as {
         mode: "local" | "account";
+        email?: string;
         journal?: Journal;
         revision?: number;
       };
@@ -56,6 +58,7 @@ export function useJournal() {
         supplements: saved.supplements ?? [],
       });
       revision.current = doc?.revision ?? 0;
+      setEmail(data.mode === "account" ? (data.email ?? null) : null);
       setMode(data.mode);
       setError("");
     } catch {
@@ -63,6 +66,7 @@ export function useJournal() {
         "Could not open your saved journal. Retry to load your records.",
       );
       setMode("error");
+      setEmail(null);
     }
   }
   useEffect(() => {
@@ -117,5 +121,5 @@ export function useJournal() {
       setBusy(false);
     }
   }
-  return { j, mode, error, busy, commit, load };
+  return { j, mode, email, error, busy, commit, load };
 }

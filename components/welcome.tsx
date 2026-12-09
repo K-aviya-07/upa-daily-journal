@@ -7,6 +7,7 @@ import {
   Grid2X2,
 } from "lucide-react";
 import { Wordmark, ThemeSwitch } from "./identity";
+import { AccountLink } from "./account-link";
 import { JournalSpread } from "./journal-spread";
 
 const sections = [
@@ -45,11 +46,13 @@ const sections = [
 export function Welcome({
   day,
   onOpenToday,
-  account,
+  mode,
+  email,
 }: {
   day: string;
   onOpenToday: () => void;
-  account: boolean;
+  mode: string;
+  email: string | null;
 }) {
   return (
     <div className="frontDoor">
@@ -62,7 +65,7 @@ export function Welcome({
           <a className="guideNav" href="/readme.html">
             Field guide
           </a>
-          <a href="/login">{account ? "Your account" : "Sign in"}</a>
+          <AccountLink mode={mode} email={email} />
           <ThemeSwitch />
         </div>
       </header>
@@ -80,13 +83,13 @@ export function Welcome({
               </p>
             )}
             <h1>
-              The daily
+              Your daily
               <br />
-              <em>logbook.</em>
+              <em>checklist.</em>
             </h1>
             <p className="standfirst">
-              A place for what you planned, what you lifted and how you looked
-              after yourself today.
+              Check off a task, record your last set and log a meal. Your daily
+              entries come together in one activity calendar.
             </p>
             <div className="frontActions">
               <a href="#Today" onClick={onOpenToday} className="solidLink">
@@ -101,7 +104,7 @@ export function Welcome({
           <JournalSpread />
         </div>
         <nav className="frontIndex" aria-label="Journal shortcuts">
-          <h2>Open to a section</h2>
+          <h2>Journal shortcuts</h2>
           <div>
             {sections.map(({ route, title, detail, Icon }) => (
               <a href={"#" + route} key={route}>

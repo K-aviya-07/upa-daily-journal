@@ -22,6 +22,7 @@ export async function GET() {
   return Response.json(
     {
       mode: "account",
+      email: user.email,
       revision: row?.revision ?? 0,
       journal: row ? JSON.parse(row.document) : blank(),
     },

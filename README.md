@@ -24,7 +24,7 @@ The [standalone HTML guide](public/readme.html) includes a sample week with cate
 
 ### Sign in
 
-Open the [sign-in page](https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/login). UPA uses the hosting platform’s ChatGPT sign-in. Choose **Continue with Google** on its sign-in screen when your account supports that option. An existing signed-in visitor can continue straight to the account journal. On a private site, the host may prompt for sign-in before serving the landing page. Local preview also offers a journal on this device.
+The journal’s top bar shows **Sign in** when signed out and **Account** when signed in. Both open the [account page](https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/login). UPA uses the hosting platform’s ChatGPT sign-in. Choose **Continue with Google** there if your account offers it. After sign-in, the account page shows your email address and your full name when supplied by the hosting platform. From that page, open your journal or sign out. A private site can prompt for sign-in before loading the landing page. Local preview also offers a device journal.
 
 ## Run locally
 

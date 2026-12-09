@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import "./palette.css";
 import "./globals.css";
 import "./edition.css";
 import "./cover.css";
