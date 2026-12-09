@@ -1,6 +1,5 @@
 "use client";
 import { useEffect, useState } from "react";
-import { BookOpen, KeyRound } from "lucide-react";
 
 export function LoginAction({
   href,
@@ -26,8 +25,7 @@ export function LoginAction({
             setLeaving(true);
         }}
       >
-        {signedIn ? <BookOpen size={17} /> : <KeyRound size={17} />}{" "}
-        {signedIn ? "Open my journal" : "Continue to sign in"}
+        {signedIn ? "Open my journal" : "Open ChatGPT sign-in"}
       </a>
       {leaving && (
         <span role="status">

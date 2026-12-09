@@ -20,15 +20,15 @@
     <style>
       :root {
         color-scheme: light dark;
-        --paper: light-dark(#fff, #090909);
-        --panel: light-dark(#fff, #191919);
-        --ink: light-dark(#181818, #fff);
-        --sub: light-dark(#505050, #c4c4c4);
-        --line: light-dark(#b8b8b8, #4c4c4c);
-        --accent: light-dark(#181818, #ffda32);
-        --highlight: #ffda32;
-        --soft: light-dark(#fff4bb, #413c28);
-        --edge: light-dark(#777, #949494);
+        --paper: light-dark(#fdfdfb, #10110f);
+        --panel: light-dark(#fff, #191b18);
+        --ink: light-dark(#252620, #f5f5f1);
+        --sub: light-dark(#55594f, #bcbcb6);
+        --line: light-dark(#d8dad1, #41413d);
+        --accent: light-dark(#262622, #f3f3ef);
+        --highlight: #f4cd54;
+        --soft: light-dark(#faf2d3, #34301b);
+        --edge: light-dark(#868680, #83837d);
         --level0: light-dark(#eee, #222);
         --level1: light-dark(#fff4bb, #413c28);
         --level2: light-dark(#ffe886, #5f5122);
@@ -132,13 +132,6 @@
       h1 {
         font-size: clamp(3.25rem, 7vw, 6rem);
       }
-      mark {
-        color: #181818;
-        background: var(--highlight);
-        display: inline-block;
-        padding: 0 0.1em;
-        line-height: 1.12;
-      }
       a:hover {
         text-decoration-thickness: 2px;
       }
@@ -205,7 +198,8 @@
       }
       .journey time,
       .entryCategory {
-        font: 600 0.87rem/1.45 var(--mono);
+        font: 600 0.875rem/1.45 var(--sans);
+        font-variant-numeric: tabular-nums;
         color: var(--accent);
       }
       .journey p {
@@ -244,7 +238,6 @@
       .demo {
         background: var(--panel);
         border: 1px solid var(--ink);
-        border-top: 4px solid var(--highlight);
         padding: clamp(13px, 3vw, 27px);
         margin: 20px 0 0;
       }
@@ -357,6 +350,9 @@
         border-top: 1px solid var(--line);
         padding-top: 12px;
         font-weight: 550;
+      }
+      .phoneNavigation {
+        margin-bottom: 12px;
       }
       .workflow {
         border-bottom: 1px solid var(--line);
@@ -523,7 +519,7 @@
     </header>
     <main>
       <div class="intro">
-        <h1>Your day in <mark>one journal.</mark></h1>
+        <h1>Using your journal</h1>
         <p>
           After a workout, you might want to know what you lifted, whether you
           checked off your supplement, or how much water you logged. UPA keeps
@@ -564,7 +560,7 @@
             <a
               data-route="/#Food"
               href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/#Food"
-              >Open food diary</a
+              >Open Meals</a
             >
           </li>
           <li>
@@ -578,7 +574,7 @@
             <a
               data-route="/#Gym"
               href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/#Gym"
-              >Open gym diary</a
+              >Open Workouts</a
             >
           </li>
         </ol>
@@ -622,6 +618,11 @@
       </section>
       <section id="workflows">
         <h2>Using the journal</h2>
+        <p class="phoneNavigation">
+          On a phone, the bottom bar opens Today, Workouts, Meals and Heatmaps.
+          Tap More for Tasks, Habits, Water, Steps or Settings. Your daily tasks
+          are also on Today.
+        </p>
         <details class="workflow" open>
           <summary>Open your account journal</summary>
           <p>
@@ -650,11 +651,11 @@
         <details class="workflow">
           <summary>Gym diary and previous sets</summary>
           <p>
-            Open Gym and start a workout from scratch, a routine or a previous
-            session. Add exercises, then enter weight and reps for each working
-            set. Timed and bodyweight sets are also supported. Save a draft to
-            return later, or finish the workout to record it on the activity
-            map.
+            Open Workouts and start a workout from scratch, a routine or a
+            previous session. Add exercises, then enter weight and reps for each
+            working set. Timed and bodyweight sets are also supported. Save a
+            draft to return later, or finish the workout to record it on the
+            activity map.
           </p>
         </details>
         <details class="workflow">
@@ -664,12 +665,12 @@
             <a
               data-route="/#Gym/Supplements"
               href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/#Gym/Supplements"
-              >Gym’s Supplements tab</a
+              >Supplements in Workouts</a
             >
             and add the items you already use. On the date you took an item,
-            check it off in Gym or Today. Both views use the same dated check.
-            Uncheck it to correct a mistake, or retire the item when you stop
-            using it. Its recorded dates stay in the journal.
+            check it off in Workouts or Today. Both views use the same dated
+            check. Uncheck it to correct a mistake, or retire the item when you
+            stop using it. Its recorded dates stay in the journal.
           </p>
         </details>
         <details class="workflow">
@@ -691,7 +692,7 @@
         <details class="workflow">
           <summary>Meals, food photos and calorie estimates</summary>
           <p>
-            In Food, add a meal and search for a food or scan a dish. The
+            In Meals, add a meal and search for a food or scan a dish. The
             default photo analyzer runs on the device and downloads its model
             and runtime on first use. Choose the matching food and preparation,
             enter the portion in grams, then save. A 150 g portion uses 1.5
@@ -713,7 +714,7 @@
         <details class="workflow">
           <summary>Activity maps and trends</summary>
           <p>
-            In Progress, switch between the master map, a category and an
+            In Heatmaps, switch between the master map, a category and a
             specific habit, task, exercise, food or supplement. Water and
             Supplements also have their own category maps. Tap a date for its
             entries. The phone layout starts with a monthly calendar and offers

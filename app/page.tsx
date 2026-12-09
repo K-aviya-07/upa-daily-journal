@@ -1,31 +1,16 @@
 "use client";
 import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
-  Sun,
   Droplets,
   Bell,
-  Footprints,
-  CheckSquare,
   Repeat2,
-  Dumbbell,
-  Utensils,
-  Grid2X2,
-  Settings,
   Plus,
   CalendarDays,
-  PanelLeft,
   Check,
   Camera,
   ChevronRight,
-  NotebookPen,
-  CalendarCheck,
-  BookOpen,
   Cloud,
   HardDrive,
-  Menu,
-  ListChecks,
-  Copy,
-  SquarePen,
   X,
 } from "lucide-react";
 import {
@@ -87,17 +72,18 @@ const pages = [
   "Settings",
 ] as const;
 type Page = (typeof pages)[number];
-const icons = {
-  Today: Sun,
-  Checklist: CheckSquare,
-  Habits: Repeat2,
-  Gym: Dumbbell,
-  Food: Utensils,
-  Progress: Grid2X2,
-  Steps: Footprints,
-  Water: Droplets,
-  Settings,
+const pageNames: Record<Page, string> = {
+  Today: "Today",
+  Checklist: "Tasks",
+  Habits: "Habits",
+  Gym: "Workouts",
+  Food: "Meals",
+  Progress: "Heatmaps",
+  Steps: "Steps",
+  Water: "Water",
+  Settings: "Settings",
 };
+const phonePages: Page[] = ["Today", "Gym", "Food", "Progress"];
 type Dialog =
   | { type: "task"; item?: Task }
   | { type: "habit"; item?: Habit }
@@ -108,12 +94,10 @@ type Dialog =
   | null;
 function Panel({
   title,
-  icon,
   action,
   children,
 }: {
   title: string;
-  icon: ReactNode;
   action?: ReactNode;
   children: ReactNode;
 }) {
@@ -121,7 +105,6 @@ function Panel({
     <section className="panel">
       <div className="sectionHead">
         <div className="inlineTitle">
-          {icon}
           <h2>{title}</h2>
         </div>
         {action}
@@ -502,20 +485,72 @@ export default function App() {
     );
   }
   function sessionRow(w: Workout) {
+    const setCount = w.exercises.reduce(
+      (count, exercise) => count + exercise.sets.length,
+      0,
+    );
     return (
       <div className="session" key={w.id}>
         <button
-          className="record"
+          className="record workoutRecord"
           onClick={() => setDialog({ type: "workout", item: w })}
         >
-          <div>
+          <span className="workoutName">
             <strong>{w.name}</strong>
             <small>
-              {label(w.date)} · {w.status} · {w.exercises.length} exercises
+              <time dateTime={w.date}>{label(w.date)}</time> ·{" "}
+              {w.status === "complete"
+                ? "Finished"
+                : w.status === "planned"
+                  ? "Planned"
+                  : "Draft"}
             </small>
-          </div>
-          <ChevronRight size={16} />
+          </span>
+          <span className="editRecord">Edit</span>
         </button>
+        {page === "Gym" && w.exercises.length > 0 && (
+          <details className="recordSets">
+            <summary>
+              {w.exercises.length}{" "}
+              {w.exercises.length === 1 ? "exercise" : "exercises"} · {setCount}{" "}
+              {setCount === 1 ? "set" : "sets"}
+            </summary>
+            {w.exercises.map((exercise, i) => (
+              <table key={i}>
+                <caption>{exercise.name || "Unnamed exercise"}</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Set</th>
+                    {exercise.type === "Weighted" && (
+                      <th scope="col">Weight</th>
+                    )}
+                    <th scope="col">
+                      {exercise.type === "Timed" ? "Minutes" : "Reps"}
+                    </th>
+                    <th scope="col">Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {exercise.sets.map((set, index) => (
+                    <tr key={index}>
+                      <th scope="row">{index + 1}</th>
+                      {exercise.type === "Weighted" && (
+                        <td>
+                          {set.weight === "" ? "—" : set.weight + " " + w.unit}
+                        </td>
+                      )}
+                      <td>
+                        {(exercise.type === "Timed" ? set.minutes : set.reps) ||
+                          "—"}
+                      </td>
+                      <td>{set.kind}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ))}
+          </details>
+        )}
         {page === "Gym" && (
           <button
             className="textBtn"
@@ -533,8 +568,7 @@ export default function App() {
               })
             }
           >
-            <Copy size={14} />
-            Copy session
+            Repeat workout
           </button>
         )}
       </div>
@@ -565,17 +599,16 @@ export default function App() {
     />
   );
   function navItem(p: Page) {
-    const I = icons[p];
     return (
-      <button
+      <a
         key={p}
+        href={"#" + p}
         className={"navItem " + (p === page ? "active" : "")}
         aria-current={p === page ? "page" : undefined}
-        onClick={() => nav(p)}
+        onClick={() => setMenu(false)}
       >
-        <I size={18} />
-        {p}
-      </button>
+        {pageNames[p]}
+      </a>
     );
   }
   const taskList = () => {
@@ -624,7 +657,6 @@ export default function App() {
     return (
       <Panel
         title={full ? "Checklist items" : "Daily checklist"}
-        icon={<ListChecks size={19} />}
         action={
           <button
             className="textBtn"
@@ -641,17 +673,11 @@ export default function App() {
             {hs}
           </div>
         ) : (
-          <div className="empty">
-            <CheckSquare />
-            <strong>
-              {full ? "No matching items" : "Your checklist is clear"}
-            </strong>
-            <span>
-              {full
-                ? "Add a task or choose another view."
-                : "Add a task or schedule a habit for this day."}
-            </span>
-          </div>
+          <p className="emptyLine">
+            {full
+              ? "No tasks match this view."
+              : "Nothing on your list for this day."}
+          </p>
         )}
         {!full && (
           <div className="panelFooter">
@@ -668,10 +694,10 @@ export default function App() {
                   " of " +
                   (tasks.length + habits.length) +
                   " complete"
-                : "No items scheduled"}
+                : ""}
             </span>
             <button className="textBtn" onClick={() => nav("Checklist")}>
-              Open checklist
+              All tasks
             </button>
           </div>
         )}
@@ -713,7 +739,7 @@ export default function App() {
         id="journal-navigation"
         role={menu ? "dialog" : undefined}
         aria-modal={menu || undefined}
-        aria-label="Journal navigation"
+        aria-label="All sections"
         className={menu ? "shown" : ""}
       >
         <div className="drawerBrand">
@@ -726,14 +752,14 @@ export default function App() {
             <X size={20} />
           </button>
         </div>
-        <div className="sidebarNav">
-          <small>Daily journal</small>
+        <nav className="sidebarNav" aria-label="Sections">
+          <small>My day</small>
           {(["Today", "Checklist", "Habits"] as Page[]).map(navItem)}
-          <small>Training & health</small>
+          <small>My logs</small>
           {(["Gym", "Food", "Water", "Steps"] as Page[]).map(navItem)}
-          <small>Review</small>
+          <small>History</small>
           {navItem("Progress")}
-        </div>
+        </nav>
         <div className="sideFoot">
           {navItem("Settings")}
           <div className="storage">
@@ -756,61 +782,41 @@ export default function App() {
       <div className="main" inert={menu}>
         <header className="topbar">
           <div className="crumb">
-            <button
-              ref={menuTrigger}
-              aria-controls="journal-navigation"
-              className="mobileMenu icon"
-              aria-label="Open navigation menu"
-              aria-expanded={menu}
-              onClick={() => setMenu(!menu)}
-            >
-              <Menu size={20} />
-            </button>
-            <PanelLeft className="desktop" size={16} />
-            <span className="crumbPrefix">My journal /</span>
-            <b>{page}</b>
+            <span className="phoneBrand">
+              <Wordmark />
+            </span>
+            <span className="crumbPrefix">My journal</span>
           </div>
           <div className="topActions">
             <AccountLink mode={mode} email={email} />
             <ThemeSwitch />
             <button
               className="primary"
-              aria-label="Quick add"
+              aria-label="Add entry"
               onClick={() => setDialog({ type: "quick" })}
             >
               <Plus size={16} />
-              <span className="quickAddText">Quick add</span>
+              <span className="quickAddText">Add entry</span>
             </button>
           </div>
         </header>
         <main id="journal-main" tabIndex={-1}>
           <div className="pageHead">
             <div>
-              <div className="dateLine">
-                {page === "Today" && day === today
-                  ? (new Date().getHours() < 12
-                      ? "Good morning"
-                      : new Date().getHours() < 18
-                        ? "Good afternoon"
-                        : "Good evening") + " · "
-                  : ""}
-                {asDate(day).toLocaleDateString(undefined, {
-                  weekday: "long",
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </div>
+              {!["Settings", "Progress"].includes(page) && (
+                <div className="dateLine">
+                  {asDate(day).toLocaleDateString(undefined, {
+                    weekday: "long",
+                    day: "numeric",
+                    month: "long",
+                    year: "numeric",
+                  })}
+                </div>
+              )}
               <h1>
-                {page === "Today"
-                  ? day === today
-                    ? "Today’s log"
-                    : "Day overview"
-                  : page === "Gym"
-                    ? "Gym diary"
-                    : page === "Food"
-                      ? "Food diary"
-                      : page}
+                {page === "Today" && day !== today
+                  ? "Day log"
+                  : pageNames[page]}
               </h1>
             </div>
             {!["Settings", "Progress"].includes(page) && (
@@ -839,7 +845,6 @@ export default function App() {
                       <div className="firstList">{checklist(false)}</div>
                       <div className="dailyStats" aria-label="Daily totals">
                         <button onClick={() => nav("Checklist")}>
-                          <CheckSquare />
                           <span>Checklist</span>
                           <b>
                             {finished}
@@ -847,14 +852,12 @@ export default function App() {
                           </b>
                         </button>
                         <button onClick={() => nav("Gym")}>
-                          <Dumbbell />
-                          <span>Gym sessions</span>
+                          <span>Workouts</span>
                           <b>
                             {work.filter((w) => w.status === "complete").length}
                           </b>
                         </button>
                         <button onClick={() => nav("Water")}>
-                          <Droplets />
                           <span>Water</span>
                           <b>
                             {waterTotal(j, day).toLocaleString()}
@@ -865,8 +868,7 @@ export default function App() {
                           aria-label="Open step tracker"
                           onClick={() => nav("Steps")}
                         >
-                          <Footprints />
-                          <span>Step tracker</span>
+                          <span>Steps</span>
                           <b>
                             {tracker.running
                               ? "Counting"
@@ -914,8 +916,7 @@ export default function App() {
                       </div>
                       <div className="stack">
                         <Panel
-                          title="Gym diary"
-                          icon={<Dumbbell size={19} />}
+                          title="Workouts"
                           action={
                             <button className="textBtn" onClick={startWorkout}>
                               <Plus size={15} />
@@ -952,8 +953,7 @@ export default function App() {
                           )}
                         </Panel>
                         <Panel
-                          title="Food diary"
-                          icon={<Utensils size={18} />}
+                          title="Meals"
                           action={
                             <button
                               className="textBtn"
@@ -998,7 +998,7 @@ export default function App() {
                       openDay={openDay}
                     />
                     <button className="textBtn" onClick={() => nav("Progress")}>
-                      View activity heatmaps <ChevronRight size={15} />
+                      View all heatmaps
                     </button>
                   </div>
                 </>
@@ -1200,12 +1200,12 @@ export default function App() {
                 </>
               )}
               {page === "Gym" && (
-                <nav className="diaryTabs" aria-label="Gym diary sections">
+                <nav className="diaryTabs" aria-label="Workout sections">
                   <a
                     href="#Gym"
                     aria-current={!gymSupplements ? "page" : undefined}
                   >
-                    Workout diary
+                    Training log
                   </a>
                   <a
                     href="#Gym/Supplements"
@@ -1228,14 +1228,14 @@ export default function App() {
               )}
               {page === "Gym" && !gymSupplements && (
                 <>
-                  <div className="toolbar">
+                  <div className="toolbar trainingTools">
                     {search("Search workouts or exercises")}
                     <Quick primary onClick={startWorkout}>
                       <Plus size={16} />
                       Start workout
                     </Quick>
                   </div>
-                  <Panel title="Workout history" icon={<BookOpen size={19} />}>
+                  <Panel title="Workout history">
                     {sessions
                       .filter(
                         (w) =>
@@ -1249,16 +1249,14 @@ export default function App() {
                         w.exercises.some((e) => matches(e.name)),
                     ) && (
                       <p className="emptyLine">
-                        No matching sessions. Start a workout or record a past
-                        session.
+                        {q.trim()
+                          ? "No workouts match your search."
+                          : "Your workouts will appear here after you log your first session."}
                       </p>
                     )}
                   </Panel>
                   {q.trim() && (
-                    <Panel
-                      title="Exercise history"
-                      icon={<Dumbbell size={18} />}
-                    >
+                    <Panel title="Exercise history">
                       {[
                         ...new Set(
                           sessions
@@ -1296,9 +1294,9 @@ export default function App() {
                         return (
                           record && (
                             <p key={name} className="previous">
-                              {name} · Heaviest recorded working set:{" "}
-                              {record.s.weight} {record.w.unit} ×{" "}
-                              {record.s.reps} reps · {label(record.w.date)}
+                              {name} · Heaviest working set {record.s.weight}{" "}
+                              {record.w.unit} × {record.s.reps} reps ·{" "}
+                              {label(record.w.date)}
                             </p>
                           )
                         );
@@ -1329,7 +1327,7 @@ export default function App() {
                                 {e.type === "Weighted" &&
                                   e.sets.some((s) => s.kind === "Working") && (
                                     <small>
-                                      Heaviest working set in session ·{" "}
+                                      Session best ·{" "}
                                       {Math.max(
                                         ...e.sets
                                           .filter((s) => s.kind === "Working")
@@ -1358,7 +1356,7 @@ export default function App() {
                       Upload food photo
                     </Quick>
                   </div>
-                  <Panel title="Meals logged" icon={<Utensils size={18} />}>
+                  <Panel title="Meals logged">
                     {meals.length ? (
                       <>
                         {meals.map(mealRow)}
@@ -1380,7 +1378,7 @@ export default function App() {
                     )}
                   </Panel>
                   {j.savedMeals.length > 0 && (
-                    <Panel title="Saved meals" icon={<BookOpen size={18} />}>
+                    <Panel title="Saved meals">
                       {search("Search saved meals")}
                       {j.savedMeals
                         .filter((m) =>
@@ -1507,7 +1505,6 @@ export default function App() {
                   <Trends j={j} day={day} openDay={openDay} />
                   <Panel
                     title="Activity summary"
-                    icon={<CalendarCheck size={18} />}
                     action={
                       <select
                         aria-label="Summary period"
@@ -1566,10 +1563,7 @@ export default function App() {
               )}
               {page === "Settings" && (
                 <>
-                  <Panel
-                    title="Journal preferences"
-                    icon={<Settings size={18} />}
-                  >
+                  <Panel title="Journal preferences">
                     <ThemeSwitch settings />
                     <label className="check">
                       <input
@@ -1627,7 +1621,7 @@ export default function App() {
                       Show calorie totals
                     </label>
                   </Panel>
-                  <Panel title="Account" icon={<BookOpen size={18} />}>
+                  <Panel title="Account">
                     <p>
                       {mode === "account"
                         ? "Your private journal is connected."
@@ -1645,10 +1639,7 @@ export default function App() {
                     </a>
                   </Panel>
                   <ReminderSettings reminder={reminder} />
-                  <Panel
-                    title="Data and privacy"
-                    icon={<NotebookPen size={18} />}
-                  >
+                  <Panel title="Data and privacy">
                     <p>
                       {mode === "account"
                         ? "Your entries are saved to your private account journal."
@@ -1702,9 +1693,20 @@ export default function App() {
         </main>
       </div>
       <nav className="bottomNav" aria-label="Quick navigation" inert={menu}>
-        {(["Today", "Checklist", "Gym", "Food", "Progress"] as Page[]).map(
-          navItem,
-        )}
+        {phonePages.map(navItem)}
+        <button
+          ref={menuTrigger}
+          type="button"
+          className={
+            "navItem moreNav " + (!phonePages.includes(page) ? "active" : "")
+          }
+          aria-controls="journal-navigation"
+          aria-expanded={menu}
+          aria-haspopup="dialog"
+          onClick={() => setMenu(true)}
+        >
+          More
+        </button>
       </nav>
       {reminder.alarm.enabled && reminder.alarm.due && (
         <section
@@ -1738,7 +1740,7 @@ export default function App() {
         <Modal
           title={
             dialog.type === "quick"
-              ? "Quick add"
+              ? "Add an entry"
               : dialog.type === "day"
                 ? label(dialog.date, true)
                 : dialog.type === "meal"
@@ -1757,23 +1759,20 @@ export default function App() {
           <div inert={busy}>
             {dialog.type === "quick" && (
               <div className="quickMenu">
-                {[
-                  ["Task", CheckSquare, () => setDialog({ type: "task" })],
-                  ["Habit", Repeat2, () => setDialog({ type: "habit" })],
-                  ["Workout", Dumbbell, startWorkout],
-                  ["Meal", Utensils, () => addMeal()],
-                  ["Water", Droplets, () => nav("Water")],
-                  ["Supplement checklist", ListChecks, openSupplements],
-                ].map(([n, I, go]) => {
-                  const Icon = I as typeof Sun;
-                  return (
-                    <button key={String(n)} onClick={go as () => void}>
-                      <Icon size={19} />
-                      {String(n)}
-                      <Plus size={15} />
-                    </button>
-                  );
-                })}
+                {(
+                  [
+                    ["Add a task", () => setDialog({ type: "task" })],
+                    ["Add a habit", () => setDialog({ type: "habit" })],
+                    ["Log a workout", startWorkout],
+                    ["Log a meal", () => addMeal()],
+                    ["Log water", () => nav("Water")],
+                    ["Check supplements", openSupplements],
+                  ] as const
+                ).map(([name, action]) => (
+                  <button key={name} onClick={action}>
+                    {name}
+                  </button>
+                ))}
               </div>
             )}
             {(dialog.type === "task" || dialog.type === "habit") && (

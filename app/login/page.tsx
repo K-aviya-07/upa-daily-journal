@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { BadgeCheck, UserRound } from "lucide-react";
 import { Wordmark, ThemeSwitch } from "@/components/identity";
 import { LoginAction } from "@/components/login-action";
 import {
@@ -23,7 +22,6 @@ export default async function Login() {
       <main className="accountPage">
         <section className="accountSheet">
           <div className="accountStatus">
-            {user ? <BadgeCheck size={20} /> : <UserRound size={20} />}{" "}
             {user ? "Signed in" : "Signed out"}
           </div>
           <h1>{user ? "Your account" : "Sign in to UPA"}</h1>
@@ -40,15 +38,15 @@ export default async function Login() {
                 <dd>{user.email}</dd>
               </div>
               <div>
-                <dt>Journal storage</dt>
-                <dd>Private account</dd>
+                <dt>Signed in through</dt>
+                <dd>ChatGPT</dd>
               </div>
             </dl>
           ) : (
             <p>
-              Open your account journal through ChatGPT. To use Google, choose{" "}
-              <strong>Continue with Google</strong> on the sign-in screen if
-              it’s available for your account.
+              Using a Google account? Open ChatGPT sign-in below, then choose{" "}
+              <strong>Continue with Google</strong> if offered. Use the account
+              you used for this journal.
             </p>
           )}
           <LoginAction
@@ -61,7 +59,7 @@ export default async function Login() {
               target="_top"
               href={chatGPTSignOutPath("/login")}
             >
-              Sign out of this account
+              Sign out
             </a>
           ) : (
             <a className="underLink" href="/#Today">

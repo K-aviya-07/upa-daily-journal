@@ -1,11 +1,4 @@
 "use client";
-import {
-  BookOpen,
-  CheckSquare,
-  Dumbbell,
-  Droplets,
-  Grid2X2,
-} from "lucide-react";
 import { Wordmark, ThemeSwitch } from "./identity";
 import { AccountLink } from "./account-link";
 import { JournalSpread } from "./journal-spread";
@@ -13,34 +6,13 @@ import { JournalSpread } from "./journal-spread";
 const sections = [
   {
     route: "Checklist",
-    title: "Plan the day",
-    detail: "Tasks, recurring habits and streaks",
-    Icon: CheckSquare,
+    title: "Tasks",
+    detail: "Daily checklist and recurring habits",
   },
-  {
-    route: "Gym",
-    title: "Keep a training diary",
-    detail: "Working sets and supplements",
-    Icon: Dumbbell,
-  },
-  {
-    route: "Food",
-    title: "Record a meal",
-    detail: "Food photos, portions and calories",
-    Icon: BookOpen,
-  },
-  {
-    route: "Water",
-    title: "Take a water break",
-    detail: "Drinks and timed reminders",
-    Icon: Droplets,
-  },
-  {
-    route: "Progress",
-    title: "Look back",
-    detail: "Activity maps and weekly trends",
-    Icon: Grid2X2,
-  },
+  { route: "Gym", title: "Workouts", detail: "Sets, reps and weight" },
+  { route: "Food", title: "Meals", detail: "Food photos and calories" },
+  { route: "Water", title: "Water", detail: "Drinks and reminders" },
+  { route: "Progress", title: "Heatmaps", detail: "Your activity by day" },
 ] as const;
 
 export function Welcome({
@@ -63,7 +35,7 @@ export function Welcome({
         </div>
         <div>
           <a className="guideNav" href="/readme.html">
-            Field guide
+            Help
           </a>
           <AccountLink mode={mode} email={email} />
           <ThemeSwitch />
@@ -82,33 +54,27 @@ export function Welcome({
                 }).format(new Date(day + "T12:00:00"))}
               </p>
             )}
-            <h1>
-              Your daily
-              <br />
-              <em>checklist.</em>
-            </h1>
+            <h1>Your daily journal</h1>
             <p className="standfirst">
-              Check off a task, record your last set and log a meal. Your daily
-              entries come together in one activity calendar.
+              Keep today’s list, the weights you lifted and the meals you ate in
+              one place.
             </p>
             <div className="frontActions">
               <a href="#Today" onClick={onOpenToday} className="solidLink">
-                <BookOpen size={17} />
-                Open today’s journal
+                Open today’s log
               </a>
               <a className="underLink" href="#Progress">
-                See my heatmaps
+                View my heatmaps
               </a>
             </div>
           </section>
           <JournalSpread />
         </div>
-        <nav className="frontIndex" aria-label="Journal shortcuts">
-          <h2>Journal shortcuts</h2>
+        <nav className="frontIndex" aria-label="In your journal">
+          <h2>In your journal</h2>
           <div>
-            {sections.map(({ route, title, detail, Icon }) => (
+            {sections.map(({ route, title, detail }) => (
               <a href={"#" + route} key={route}>
-                <Icon size={21} />
                 <strong>{title}</strong>
                 <span>{detail}</span>
               </a>

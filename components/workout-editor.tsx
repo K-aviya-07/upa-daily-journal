@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { Plus, ChevronUp, X } from "lucide-react";
 import { Field, DeleteButton } from "./journal-fields";
 import {
   type Journal,
@@ -13,6 +12,7 @@ import {
   scheduled,
   habitDue,
   dateKey,
+  label,
 } from "@/lib/journal";
 export function workoutBlank(day: string, unit: string): Workout {
   return {
@@ -61,11 +61,12 @@ export function WorkoutEditor({
     .sort((a, b) => b.date.localeCompare(a.date));
   return (
     <form
+      className="workoutForm"
       onSubmit={(ev) => {
         ev.preventDefault();
-        const action = (
-          (ev.nativeEvent as SubmitEvent).submitter as HTMLButtonElement
-        )?.value as Workout["status"];
+        const action =
+          (((ev.nativeEvent as SubmitEvent).submitter as HTMLButtonElement)
+            ?.value as Workout["status"]) || "draft";
         if (!w.name.trim() || !w.date) {
           setError("Enter a workout name and date.");
           return;
@@ -87,7 +88,7 @@ export function WorkoutEditor({
             ))
         ) {
           setError(
-            "Completed sessions need a current or past date, a named exercise and valid sets.",
+            "To finish, use today or an earlier date. Give each exercise a name and fill in its sets.",
           );
           return;
         }
@@ -120,7 +121,6 @@ export function WorkoutEditor({
       <Field title="Workout name">
         <input
           required
-          autoFocus
           value={w.name}
           onChange={(e) => change({ name: e.target.value })}
           placeholder="e.g. Upper body"
@@ -166,38 +166,15 @@ export function WorkoutEditor({
         return (
           <fieldset key={i}>
             <legend>Exercise {i + 1}</legend>
-            <div className="row">
+            <Field title="Exercise name">
               <input
                 aria-label={"Exercise " + (i + 1) + " name"}
                 value={e.name}
                 list="history-names"
-                placeholder="Exercise name"
+                placeholder="e.g. Bench press"
                 onChange={(v) => exercise(i, { name: v.target.value })}
               />
-              <button
-                type="button"
-                className="icon"
-                aria-label="Move exercise up"
-                disabled={!i}
-                onClick={() => {
-                  const a = [...w.exercises];
-                  [a[i - 1], a[i]] = [a[i], a[i - 1]];
-                  change({ exercises: a });
-                }}
-              >
-                <ChevronUp size={16} />
-              </button>
-              <button
-                type="button"
-                className="icon"
-                aria-label="Remove exercise"
-                onClick={() =>
-                  change({ exercises: w.exercises.filter((_, k) => k !== i) })
-                }
-              >
-                <X size={16} />
-              </button>
-            </div>
+            </Field>
             <Field title="Exercise type">
               <select
                 value={e.type}
@@ -210,87 +187,146 @@ export function WorkoutEditor({
             </Field>
             {ex && last && (
               <p className="previous">
-                Previous · {last.date} ·{" "}
-                {ex.sets
-                  .map((s) =>
-                    e.type === "Timed"
-                      ? s.minutes + " min"
-                      : (e.type === "Weighted"
-                          ? s.weight + " " + last.unit + " × "
-                          : "") +
-                        s.reps +
-                        " reps",
-                  )
-                  .join(" / ")}
+                <strong>Last time</strong>{" "}
+                <time dateTime={last.date}>{label(last.date)}</time>
+                <span>
+                  {ex.sets
+                    .map((s) =>
+                      e.type === "Timed"
+                        ? s.minutes + " min"
+                        : (e.type === "Weighted"
+                            ? s.weight + " " + last.unit + " for "
+                            : "") +
+                          s.reps +
+                          " reps",
+                    )
+                    .join(", ")}
+                </span>
               </p>
             )}
             {e.sets.map((s, k) => (
-              <div className="setRow" key={k}>
-                <b>{k + 1}</b>
-                {e.type === "Weighted" && (
-                  <Field title={w.unit}>
+              <div
+                className="trainingSet"
+                role="group"
+                aria-label={"Set " + (k + 1)}
+                key={k}
+              >
+                <div className="setCaption">
+                  <strong>Set {k + 1}</strong>
+                  <button
+                    className="setRemove"
+                    type="button"
+                    aria-label={"Remove set " + (k + 1)}
+                    onClick={() =>
+                      exercise(i, { sets: e.sets.filter((_, n) => n !== k) })
+                    }
+                  >
+                    Remove
+                  </button>
+                </div>
+                <div className="setValues">
+                  {e.type === "Weighted" && (
+                    <Field title={"Weight (" + w.unit + ")"}>
+                      <input
+                        aria-label={"Set " + (k + 1) + " weight"}
+                        type="number"
+                        inputMode="decimal"
+                        step="any"
+                        min="0"
+                        value={s.weight}
+                        onChange={(v) =>
+                          setRow(i, k, { weight: v.target.value })
+                        }
+                      />
+                    </Field>
+                  )}
+                  <Field title={e.type === "Timed" ? "Minutes" : "Reps"}>
                     <input
-                      aria-label={"Set " + (k + 1) + " weight"}
+                      aria-label={
+                        "Set " +
+                        (k + 1) +
+                        (e.type === "Timed" ? " minutes" : " reps")
+                      }
                       type="number"
-                      step="any"
-                      min="0"
-                      value={s.weight}
-                      onChange={(v) => setRow(i, k, { weight: v.target.value })}
+                      inputMode={e.type === "Timed" ? "decimal" : "numeric"}
+                      min={e.type === "Timed" ? 0.01 : 1}
+                      step={e.type === "Timed" ? "any" : 1}
+                      value={e.type === "Timed" ? s.minutes : s.reps}
+                      onChange={(v) =>
+                        setRow(
+                          i,
+                          k,
+                          e.type === "Timed"
+                            ? { minutes: v.target.value }
+                            : { reps: v.target.value },
+                        )
+                      }
                     />
                   </Field>
-                )}
-                <Field title={e.type === "Timed" ? "Minutes" : "Reps"}>
-                  <input
-                    type="number"
-                    min={e.type === "Timed" ? 0.01 : 1}
-                    step={e.type === "Timed" ? "any" : 1}
-                    value={e.type === "Timed" ? s.minutes : s.reps}
-                    onChange={(v) =>
-                      setRow(
-                        i,
-                        k,
-                        e.type === "Timed"
-                          ? { minutes: v.target.value }
-                          : { reps: v.target.value },
-                      )
-                    }
-                  />
-                </Field>
-                <Field title="Set type">
-                  <select
-                    value={s.kind}
-                    onChange={(v) => setRow(i, k, { kind: v.target.value })}
-                  >
-                    <option>Working</option>
-                    <option>Warm-up</option>
-                  </select>
-                </Field>
-                <button
-                  className="icon"
-                  type="button"
-                  aria-label="Remove set"
-                  onClick={() =>
-                    exercise(i, { sets: e.sets.filter((_, n) => n !== k) })
-                  }
-                >
-                  <X size={14} />
-                </button>
+                  <Field title="Set type">
+                    <select
+                      aria-label={"Set " + (k + 1) + " type"}
+                      value={s.kind}
+                      onChange={(v) => setRow(i, k, { kind: v.target.value })}
+                    >
+                      <option>Working</option>
+                      <option>Warm-up</option>
+                    </select>
+                  </Field>
+                </div>
               </div>
             ))}
-            <button
-              type="button"
-              className="textBtn"
-              onClick={() => exercise(i, { sets: [...e.sets, newSet()] })}
-            >
-              <Plus size={15} />
-              Add set
-            </button>
+            <div className="setActions">
+              <button
+                type="button"
+                onClick={() => exercise(i, { sets: [...e.sets, newSet()] })}
+              >
+                Add set
+              </button>
+              {e.sets.length > 0 && (
+                <button
+                  type="button"
+                  className="textBtn"
+                  onClick={() =>
+                    exercise(i, {
+                      sets: [...e.sets, { ...e.sets[e.sets.length - 1] }],
+                    })
+                  }
+                >
+                  Repeat last set
+                </button>
+              )}
+            </div>
             <Field title="Exercise notes">
               <input
                 value={e.notes}
                 onChange={(v) => exercise(i, { notes: v.target.value })}
               />
             </Field>
+            <div className="exerciseTools">
+              {i > 0 && (
+                <button
+                  className="textBtn"
+                  type="button"
+                  onClick={() => {
+                    const a = [...w.exercises];
+                    [a[i - 1], a[i]] = [a[i], a[i - 1]];
+                    change({ exercises: a });
+                  }}
+                >
+                  Move exercise up
+                </button>
+              )}
+              <button
+                className="textBtn"
+                type="button"
+                onClick={() =>
+                  change({ exercises: w.exercises.filter((_, k) => k !== i) })
+                }
+              >
+                Remove exercise
+              </button>
+            </div>
           </fieldset>
         );
       })}
@@ -305,11 +341,10 @@ export function WorkoutEditor({
         type="button"
         onClick={() => change({ exercises: [...w.exercises, newExercise()] })}
       >
-        <Plus size={15} />
         Add exercise
       </button>
       <details>
-        <summary>Session details and linked activities</summary>
+        <summary>Times, notes and linked activities</summary>
         <div className="formGrid">
           {(["start", "end"] as const).map((k) => (
             <Field key={k} title={k === "start" ? "Start time" : "End time"}>
@@ -366,7 +401,7 @@ export function WorkoutEditor({
           checked={routine}
           onChange={(e) => setRoutine(e.target.checked)}
         />
-        Save as a reusable routine
+        Save this workout as a routine
       </label>
       {error && <p role="alert">{error}</p>}
       <footer>
