@@ -21,6 +21,7 @@
       :root {
         color-scheme: light dark;
         --paper: light-dark(#fdfdfb, #10110f);
+        --surround: light-dark(#e8e9e3, #080907);
         --panel: light-dark(#fff, #191b18);
         --ink: light-dark(#252620, #f5f5f1);
         --sub: light-dark(#55594f, #bcbcb6);
@@ -40,7 +41,7 @@
         --sans: "Segoe UI", Arial, sans-serif;
         --mono: ui-monospace, Consolas, monospace;
         font: 100%/1.58 var(--sans);
-        background: var(--paper);
+        background: var(--surround);
         color: var(--ink);
       }
       :root[data-theme="light"] {
@@ -53,13 +54,15 @@
         box-sizing: border-box;
       }
       body {
-        margin: 0;
+        margin: 0 auto;
+        width: min(100%, 30rem);
+        min-height: 100dvh;
+        background: var(--paper);
       }
       main,
       header,
       footer {
-        max-width: 1040px;
-        width: calc(100% - 48px);
+        width: calc(100% - 36px);
         margin: auto;
       }
       header,
@@ -132,6 +135,11 @@
       h1 {
         font-size: clamp(3.25rem, 7vw, 6rem);
       }
+      h1,
+      h2 {
+        font-family: Georgia, "Times New Roman", serif;
+        font-weight: 400;
+      }
       a:hover {
         text-decoration-thickness: 2px;
       }
@@ -155,16 +163,16 @@
         margin: 24px 0 6px;
       }
       .intro {
-        padding: clamp(48px, 6vw, 78px) 0 28px;
+        padding: 28px 0 20px;
       }
       .intro h1 {
         max-width: 16ch;
-        font-size: clamp(2.85rem, 6.4vw, 5.5rem);
+        font-size: clamp(2.25rem, 8vw, 3.2rem);
         line-height: 1.14;
       }
       .intro p {
         max-width: 60ch;
-        font-size: clamp(1.05rem, 2vw, 1.23rem);
+        font-size: 1.05rem;
         color: var(--sub);
         margin: 20px 0;
       }
@@ -181,18 +189,15 @@
       .journey {
         list-style: none;
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: 1fr;
         margin: 20px 0 0;
         padding: 0;
       }
       .journey li {
-        padding: 0 clamp(10px, 2vw, 25px);
-        border-left: 1px solid var(--line);
+        padding: 12px 0 4px;
+        border-top: 1px solid var(--line);
       }
-      .journey li:first-child {
-        border: 0;
-        padding-left: 0;
-      }
+
       .journey h3 {
         margin: 5px 0 8px;
       }
@@ -415,8 +420,8 @@
       }
       .files div {
         display: grid;
-        grid-template-columns: minmax(210px, 1fr) 2.2fr;
-        gap: 16px;
+        grid-template-columns: 1fr;
+        gap: 3px;
         padding: 10px 0;
         border-bottom: 1px solid var(--line);
       }
@@ -449,16 +454,6 @@
         }
         .files dt {
           margin-bottom: 3px;
-        }
-        .journey {
-          grid-template-columns: 1fr;
-          margin-top: 10px;
-        }
-        .journey li,
-        .journey li:first-child {
-          border: 0;
-          border-top: 1px solid var(--line);
-          padding: 12px 0 4px;
         }
         .records li {
           grid-template-columns: 6.6rem 1fr;
@@ -513,7 +508,7 @@
         >UPA</span
       ><a
         id="openJournal"
-        href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/#Today"
+        href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/"
         >Open journal</a
       >
     </header>
@@ -521,14 +516,14 @@
       <div class="intro">
         <h1>Using your journal</h1>
         <p>
-          After a workout, you might want to know what you lifted, whether you
-          checked off your supplement, or how much water you logged. UPA keeps
-          those answers under the same date as your tasks, meals and walks.
+          Open UPA to Today. Choose a date, type a task into the checklist, then
+          use the daily log for workouts, meals, water and steps. Your entries
+          stay together under that date.
         </p>
         <nav aria-label="Guide contents">
           <a href="#journey">A sample day</a><a href="#maps">Try the heatmap</a
-          ><a href="#workflows">How to log</a><a href="#setup">Run locally</a
-          ><a href="#project">Project files</a>
+          ><a href="#workflows">Getting around</a
+          ><a href="#setup">Run locally</a><a href="#project">Project files</a>
         </nav>
       </div>
       <section id="journey">
@@ -541,8 +536,9 @@
             <time datetime="08:00">08:00</time>
             <h3>Plan your day</h3>
             <p>
-              Open Today, add a task for the afternoon and check off your
-              morning reading habit. Log the water you had at breakfast.
+              Choose Wednesday in Today’s date strip. Type the task for this
+              afternoon into the checklist and save it. Use the water row to log
+              your breakfast drink.
             </p>
             <a
               data-route="/#Today"
@@ -619,15 +615,21 @@
       <section id="workflows">
         <h2>Using the journal</h2>
         <p class="phoneNavigation">
-          On a phone, the bottom bar opens Today, Workouts, Meals and Heatmaps.
-          Tap More for Tasks, Habits, Water, Steps or Settings. Your daily tasks
-          are also on Today.
+          Use the four tabs for Today, Workouts, Meals and Heatmaps. Menu opens
+          Tasks, Habits, Water, Steps, Supplements, Settings and your account.
+          For a sample day, choose
+          <a
+            data-route="/#Welcome"
+            href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/#Welcome"
+            >About this journal</a
+          >
+          in Menu.
         </p>
         <details class="workflow" open>
           <summary>Open your account journal</summary>
           <p>
-            The journal’s top bar has <strong>Sign in</strong> when signed out
-            and <strong>Account</strong> when signed in. Either opens the
+            From the top <strong>Menu</strong>, choose
+            <strong>Sign in</strong> or <strong>Account</strong> to open the
             <a
               data-route="/login"
               href="https://upa-daily-journal-abf.tawnyeel64.chatgpt.site/login"
@@ -636,16 +638,36 @@
             account offers it. Once signed in, the account page shows your email
             address and your full name when the hosting platform provides it.
             From there you can open your journal or sign out. A private site may
-            ask you to sign in before loading its cover.
+            ask you to sign in before opening Today.
+          </p>
+        </details>
+        <details class="workflow">
+          <summary>Add UPA to your phone’s home screen</summary>
+          <p>
+            First open the journal in your phone’s browser. On iPhone, use
+            Safari’s Share menu and select Add to Home Screen. On Android, use
+            Chrome’s menu and select its install or create-shortcut option.
+            Confirm to place the icon on your home screen. Account sign-in and
+            syncing use an internet connection.
+            <a
+              href="https://support.apple.com/guide/iphone/open-as-web-app-iphea86e5236/ios"
+              >Safari instructions</a
+            >
+            ·
+            <a
+              href="https://support.google.com/chrome/answer/15085120?co=GENIE.Platform%3DAndroid"
+              >Chrome instructions</a
+            >
           </p>
         </details>
         <details class="workflow">
           <summary>Today, checklist and habits</summary>
           <p>
-            Open Today and choose a date. Add a one-off task or give it a
-            repeating schedule. Use Habits for ongoing routines and weekly
-            targets. A habit keeps a current streak, longest streak and dated
-            history. Manage pauses and archives from Habits.
+            Use the date strip for a day this week or Calendar for another date.
+            Type a one-off task into Today’s checklist and submit it. Open All
+            tasks to add a schedule or details. Use Habits for ongoing routines
+            and weekly targets. A habit keeps a current streak, longest streak
+            and dated history. Manage pauses and archives from Habits.
           </p>
         </details>
         <details class="workflow">
@@ -668,9 +690,9 @@
               >Supplements in Workouts</a
             >
             and add the items you already use. On the date you took an item,
-            check it off in Workouts or Today. Both views use the same dated
-            check. Uncheck it to correct a mistake, or retire the item when you
-            stop using it. Its recorded dates stay in the journal.
+            check it off for that date in Workouts. Uncheck it to correct a
+            mistake, or retire the item when you stop using it. Its recorded
+            dates stay in the journal.
           </p>
         </details>
         <details class="workflow">
@@ -868,7 +890,7 @@ npm run build</code></pre>
     </footer>
     <script>
       if (location.protocol === "http:" || location.protocol === "https:") {
-        document.getElementById("openJournal").href = "/#Today";
+        document.getElementById("openJournal").href = "/";
         document.querySelectorAll("[data-route]").forEach((link) => {
           link.href = link.dataset.route;
         });

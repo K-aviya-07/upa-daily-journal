@@ -38,19 +38,8 @@ export function Heatmap({
   const [year, setYear] = useState(Number(day.slice(0, 4))),
     [focus, setFocus] = useState(day),
     grid = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<"year" | "month">(() =>
-    typeof window !== "undefined" &&
-    window.matchMedia("(max-width:760px)").matches
-      ? "month"
-      : "year",
-  );
+  const [view, setView] = useState<"year" | "month">("month");
   const [month, setMonth] = useState(Number(day.slice(5, 7)) - 1);
-  useEffect(() => {
-    const m = window.matchMedia("(max-width:760px)");
-    const resize = () => setView(m.matches ? "month" : "year");
-    m.addEventListener("change", resize);
-    return () => m.removeEventListener("change", resize);
-  }, []);
   useEffect(() => {
     setYear(Number(day.slice(0, 4)));
     setMonth(Number(day.slice(5, 7)) - 1);

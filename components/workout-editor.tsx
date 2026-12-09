@@ -44,6 +44,7 @@ export function WorkoutEditor({
     [routine, setRoutine] = useState(false),
     [error, setError] = useState("");
   function change(p: Partial<Workout>) {
+    if (error) setError("");
     set({ ...w, ...p });
   }
   function exercise(i: number, p: Partial<Exercise>) {
@@ -71,26 +72,58 @@ export function WorkoutEditor({
           setError("Enter a workout name and date.");
           return;
         }
-        if (
-          action === "complete" &&
-          (w.date > dateKey() ||
-            !w.exercises.length ||
-            w.exercises.some(
-              (e) =>
-                !e.name.trim() ||
-                !e.sets.length ||
-                e.sets.some((s) =>
-                  e.type === "Timed"
-                    ? Number(s.minutes) <= 0
-                    : Number(s.reps) <= 0 ||
-                      (e.type === "Weighted" && s.weight === ""),
-                ),
-            ))
-        ) {
-          setError(
-            "To finish, use today or an earlier date. Give each exercise a name and fill in its sets.",
-          );
-          return;
+        if (action === "complete") {
+          const form = ev.currentTarget;
+          function promptAt(control: string, message: string) {
+            setError(message);
+            const el = form.elements.namedItem(control);
+            if (el instanceof HTMLElement) el.focus();
+            if (el instanceof HTMLInputElement) {
+              el.setCustomValidity(message);
+              el.reportValidity();
+              el.setCustomValidity("");
+            }
+          }
+          if (w.date > dateKey())
+            return promptAt(
+              "date",
+              "Choose today or an earlier date to finish this workout.",
+            );
+          if (!w.exercises.length)
+            return promptAt(
+              "add-exercise",
+              "Add an exercise before finishing.",
+            );
+          for (const [i, e] of w.exercises.entries()) {
+            if (!e.name.trim())
+              return promptAt(
+                "exercise-" + i,
+                "Enter a name for exercise " + (i + 1) + ".",
+              );
+            if (!e.sets.length)
+              return promptAt("add-set-" + i, "Add a set for " + e.name + ".");
+            for (const [k, set] of e.sets.entries()) {
+              const stem = "set-" + i + "-" + k + "-";
+              const description = e.name + ", set " + (k + 1);
+              if (e.type === "Weighted" && set.weight === "")
+                return promptAt(
+                  stem + "weight",
+                  description + " needs a weight.",
+                );
+              if (
+                e.type === "Timed"
+                  ? Number(set.minutes) <= 0
+                  : Number(set.reps) <= 0
+              )
+                return promptAt(
+                  stem + "amount",
+                  description +
+                    (e.type === "Timed"
+                      ? " needs a duration in minutes."
+                      : " needs a rep count."),
+                );
+            }
+          }
         }
         save({ ...w, status: action }, routine);
       }}
@@ -130,6 +163,7 @@ export function WorkoutEditor({
         <Field title="Session date">
           <input
             required
+            name="date"
             type="date"
             value={w.date}
             onChange={(e) =>
@@ -168,6 +202,7 @@ export function WorkoutEditor({
             <legend>Exercise {i + 1}</legend>
             <Field title="Exercise name">
               <input
+                name={"exercise-" + i}
                 aria-label={"Exercise " + (i + 1) + " name"}
                 value={e.name}
                 list="history-names"
@@ -228,6 +263,7 @@ export function WorkoutEditor({
                   {e.type === "Weighted" && (
                     <Field title={"Weight (" + w.unit + ")"}>
                       <input
+                        name={"set-" + i + "-" + k + "-weight"}
                         aria-label={"Set " + (k + 1) + " weight"}
                         type="number"
                         inputMode="decimal"
@@ -242,6 +278,7 @@ export function WorkoutEditor({
                   )}
                   <Field title={e.type === "Timed" ? "Minutes" : "Reps"}>
                     <input
+                      name={"set-" + i + "-" + k + "-amount"}
                       aria-label={
                         "Set " +
                         (k + 1) +
@@ -279,6 +316,7 @@ export function WorkoutEditor({
             <div className="setActions">
               <button
                 type="button"
+                name={"add-set-" + i}
                 onClick={() => exercise(i, { sets: [...e.sets, newSet()] })}
               >
                 Add set
@@ -297,36 +335,39 @@ export function WorkoutEditor({
                 </button>
               )}
             </div>
-            <Field title="Exercise notes">
-              <input
-                value={e.notes}
-                onChange={(v) => exercise(i, { notes: v.target.value })}
-              />
-            </Field>
-            <div className="exerciseTools">
-              {i > 0 && (
+            <details className="exerciseOptions">
+              <summary>Notes and exercise options</summary>
+              <Field title="Exercise notes">
+                <input
+                  value={e.notes}
+                  onChange={(v) => exercise(i, { notes: v.target.value })}
+                />
+              </Field>
+              <div className="exerciseTools">
+                {i > 0 && (
+                  <button
+                    className="textBtn"
+                    type="button"
+                    onClick={() => {
+                      const a = [...w.exercises];
+                      [a[i - 1], a[i]] = [a[i], a[i - 1]];
+                      change({ exercises: a });
+                    }}
+                  >
+                    Move exercise up
+                  </button>
+                )}
                 <button
                   className="textBtn"
                   type="button"
-                  onClick={() => {
-                    const a = [...w.exercises];
-                    [a[i - 1], a[i]] = [a[i], a[i - 1]];
-                    change({ exercises: a });
-                  }}
+                  onClick={() =>
+                    change({ exercises: w.exercises.filter((_, k) => k !== i) })
+                  }
                 >
-                  Move exercise up
+                  Remove exercise
                 </button>
-              )}
-              <button
-                className="textBtn"
-                type="button"
-                onClick={() =>
-                  change({ exercises: w.exercises.filter((_, k) => k !== i) })
-                }
-              >
-                Remove exercise
-              </button>
-            </div>
+              </div>
+            </details>
           </fieldset>
         );
       })}
@@ -339,6 +380,7 @@ export function WorkoutEditor({
       </datalist>
       <button
         type="button"
+        name="add-exercise"
         onClick={() => change({ exercises: [...w.exercises, newExercise()] })}
       >
         Add exercise

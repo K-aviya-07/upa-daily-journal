@@ -173,38 +173,45 @@ export function MealEditor({
               </div>
             </>
           )}
-          <div className="formGrid">
-            {(["kcal", "protein", "carbs", "fat"] as const).map((k, n) => (
-              <Field
-                key={k}
-                title={[
-                  "kcal / portion",
-                  "Protein g / portion",
-                  "Carbs g / portion",
-                  "Fat g / portion",
-                ][n].replace(
-                  "portion",
-                  f.basis === "100g" ? "100 g" : "portion",
-                )}
-              >
-                <input
-                  type="number"
-                  min="0"
-                  step="any"
-                  placeholder="Unknown"
-                  value={f[k]}
-                  onChange={(e) => edit(i, { [k]: e.target.value })}
-                />
-              </Field>
-            ))}
-          </div>
-          <Field title="Nutrition source (optional)">
-            <input
-              value={f.source}
-              onChange={(e) => edit(i, { source: e.target.value })}
-              placeholder="e.g. Package label"
-            />
-          </Field>
+          <details
+            key={f.basis}
+            className="nutritionDetails"
+            open={f.basis !== "100g"}
+          >
+            <summary>Edit nutrition details</summary>
+            <div className="formGrid">
+              {(["kcal", "protein", "carbs", "fat"] as const).map((k, n) => (
+                <Field
+                  key={k}
+                  title={[
+                    "kcal / portion",
+                    "Protein g / portion",
+                    "Carbs g / portion",
+                    "Fat g / portion",
+                  ][n].replace(
+                    "portion",
+                    f.basis === "100g" ? "100 g" : "portion",
+                  )}
+                >
+                  <input
+                    type="number"
+                    min="0"
+                    step="any"
+                    placeholder="Unknown"
+                    value={f[k]}
+                    onChange={(e) => edit(i, { [k]: e.target.value })}
+                  />
+                </Field>
+              ))}
+            </div>
+            <Field title="Nutrition source (optional)">
+              <input
+                value={f.source}
+                onChange={(e) => edit(i, { source: e.target.value })}
+                placeholder="e.g. Package label"
+              />
+            </Field>
+          </details>
         </fieldset>
       ))}
       <button

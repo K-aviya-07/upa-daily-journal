@@ -1,17 +1,12 @@
 "use client";
-import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { useState, useEffect, useMemo, type ReactNode } from "react";
 import {
-  Droplets,
   Bell,
   Repeat2,
   Plus,
   CalendarDays,
-  Check,
   Camera,
   ChevronRight,
-  Cloud,
-  HardDrive,
-  X,
 } from "lucide-react";
 import {
   type Journal,
@@ -24,6 +19,7 @@ import {
   blank,
   categories,
   id,
+  schedule,
   newFood,
   dateKey,
   shift,
@@ -90,7 +86,6 @@ type Dialog =
   | { type: "workout"; item: Workout }
   | { type: "meal"; item: Meal; photo?: boolean }
   | { type: "day"; date: string; scope: string }
-  | { type: "quick" }
   | null;
 function Panel({
   title,
@@ -139,8 +134,7 @@ export default function App() {
     [map, setMap] = useState("Master"),
     [summary, setSummary] = useState("Week"),
     [msg, setMsg] = useState("");
-  const menuPanel = useRef<HTMLElement>(null);
-  const menuTrigger = useRef<HTMLButtonElement>(null);
+  const [taskName, setTaskName] = useState("");
   const tracker = useWalking();
   const [welcome, setWelcome] = useState<boolean | null>(null);
   const reminder = useWaterReminder(
@@ -152,7 +146,7 @@ export default function App() {
     setDay(dateKey());
     function location() {
       const n = decodeURIComponent(window.location.hash.slice(1));
-      setWelcome(!n || n === "Welcome");
+      setWelcome(n === "Welcome");
       setGymSupplements(n === "Gym/Supplements");
       window.scrollTo(0, 0);
       setDialog(null);
@@ -198,46 +192,6 @@ export default function App() {
   useEffect(() => {
     document.documentElement.classList.toggle("largeText", !!j.prefs.largeText);
   }, [j.prefs.largeText]);
-  useEffect(() => {
-    if (!menu) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    const mobile = window.matchMedia("(max-width:760px)");
-    const closeOnDesktop = () => {
-      if (!mobile.matches) setMenu(false);
-    };
-    menuPanel.current
-      ?.querySelector<HTMLButtonElement>(".drawerClose")
-      ?.focus();
-    function handleKey(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setMenu(false);
-        return;
-      }
-      if (e.key !== "Tab") return;
-      const controls = menuPanel.current?.querySelectorAll<HTMLElement>(
-        "a[href],button:not([disabled])",
-      );
-      if (!controls?.length) return;
-      const first = controls[0],
-        last = controls[controls.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
-    }
-    mobile.addEventListener("change", closeOnDesktop);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("keydown", handleKey);
-      mobile.removeEventListener("change", closeOnDesktop);
-      document.body.style.overflow = previousOverflow;
-      menuTrigger.current?.focus({ preventScroll: true });
-    };
-  }, [menu]);
   if (welcome === null) return <JournalLoading />;
   if (welcome)
     return (
@@ -249,8 +203,7 @@ export default function App() {
       />
     );
   if (!day) return <JournalLoading />;
-  const dayEvents = events.get(day),
-    tasks = j.tasks.filter((t) => scheduled(t.schedule, t.date, day)),
+  const tasks = j.tasks.filter((t) => scheduled(t.schedule, t.date, day)),
     habits = j.habits.filter((h) => habitDue(h, day)),
     sessions = [...j.workouts].sort((a, b) => b.date.localeCompare(a.date)),
     work = sessions.filter((w) => w.date === day),
@@ -266,6 +219,27 @@ export default function App() {
     if (await commit(next)) {
       if (close) setDialog(null);
       setMsg(message);
+    }
+  }
+  async function addDayTask(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const name = taskName.trim();
+    if (!name || busy) return;
+    const task: Task = {
+      id: id(),
+      name,
+      date: day,
+      priority: "Normal",
+      time: "",
+      category: "",
+      notes: "",
+      subtasks: [],
+      schedule: schedule(),
+      created: new Date().toISOString(),
+    };
+    if (await commit({ ...j, tasks: [...j.tasks, task] })) {
+      setTaskName("");
+      setMsg("Task added");
     }
   }
   async function logGlass(date: string) {
@@ -574,19 +548,6 @@ export default function App() {
       </div>
     );
   }
-  const dateInput = (
-    <label className="dateInput">
-      <CalendarDays size={15} />
-      <input
-        aria-label="Selected date"
-        type="date"
-        value={day}
-        onChange={(e) => {
-          if (e.target.value) setDay(e.target.value);
-        }}
-      />
-    </label>
-  );
   const matches = (s: string) => s.toLowerCase().includes(q.toLowerCase());
   const search = (title: string) => (
     <input
@@ -648,21 +609,20 @@ export default function App() {
       )
       .map((r) => taskRow(r.t, r.d));
   };
-  const checklist = (full: boolean) => {
-    const list = full ? taskList() : tasks.map((t) => taskRow(t, day)),
-      hs =
-        !full || filter === "Selected day"
-          ? habits.filter((h) => matches(h.name)).map((h) => habitRow(h, day))
-          : [];
+  const checklist = () => {
+    const list = taskList();
+    const hs =
+      filter === "Selected day"
+        ? habits.filter((h) => matches(h.name)).map((h) => habitRow(h, day))
+        : [];
     return (
       <Panel
-        title={full ? "Checklist items" : "Daily checklist"}
+        title="Tasks"
         action={
           <button
             className="textBtn"
             onClick={() => setDialog({ type: "task" })}
           >
-            <Plus size={15} />
             Add task
           </button>
         }
@@ -673,55 +633,38 @@ export default function App() {
             {hs}
           </div>
         ) : (
-          <p className="emptyLine">
-            {full
-              ? "No tasks match this view."
-              : "Nothing on your list for this day."}
-          </p>
-        )}
-        {!full && (
-          <div className="panelFooter">
-            <span>
-              {tasks.length + habits.length > 0 && (
-                <progress
-                  aria-label="Checklist completion"
-                  max={tasks.length + habits.length}
-                  value={finished}
-                />
-              )}
-              {tasks.length + habits.length
-                ? finished +
-                  " of " +
-                  (tasks.length + habits.length) +
-                  " complete"
-                : ""}
-            </span>
-            <button className="textBtn" onClick={() => nav("Checklist")}>
-              All tasks
-            </button>
-          </div>
+          <p className="emptyLine">No tasks match this view.</p>
         )}
       </Panel>
     );
   };
   const dateBand = (
-    <div className="weekBand">
-      {dates(monday(day), shift(monday(day), 6)).map((d) => (
-        <button
-          key={d}
-          aria-pressed={day === d}
-          className={day === d ? "selected" : ""}
-          onClick={() => setDay(d)}
-        >
-          <span>
-            {asDate(d).toLocaleDateString(undefined, { weekday: "short" })}
-          </span>
-          <b>{asDate(d).getDate()}</b>
-          {d === today && <i aria-label="Today" />}
-        </button>
-      ))}
-    </div>
+    <nav className="dayRail" aria-label="Days this week">
+      {dates(monday(day), shift(monday(day), 6)).map((d) => {
+        const recorded = events.has(d);
+        return (
+          <button
+            type="button"
+            key={d}
+            aria-label={label(d, true) + (recorded ? ", activity logged" : "")}
+            aria-pressed={day === d}
+            data-recorded={recorded || undefined}
+            onClick={() => setDay(d)}
+          >
+            <span>
+              {asDate(d).toLocaleDateString(undefined, { weekday: "narrow" })}
+            </span>
+            <b>{asDate(d).getDate()}</b>
+          </button>
+        );
+      })}
+    </nav>
   );
+  const draft = work.find((w) => w.status === "draft");
+  const steps = (j.walks ?? [])
+    .filter((w) => w.date === day)
+    .reduce((n, w) => n + w.count, 0);
+  const taskCount = tasks.length + habits.length;
   return (
     <div className="shell">
       <a
@@ -734,100 +677,83 @@ export default function App() {
       >
         Skip to journal
       </a>
-      <aside
-        ref={menuPanel}
-        id="journal-navigation"
-        role={menu ? "dialog" : undefined}
-        aria-modal={menu || undefined}
-        aria-label="All sections"
-        className={menu ? "shown" : ""}
-      >
-        <div className="drawerBrand">
-          <Wordmark />
-          <button
-            className="drawerClose icon"
-            aria-label="Close navigation"
-            onClick={() => setMenu(false)}
-          >
-            <X size={20} />
-          </button>
-        </div>
-        <nav className="sidebarNav" aria-label="Sections">
-          <small>My day</small>
-          {(["Today", "Checklist", "Habits"] as Page[]).map(navItem)}
-          <small>My logs</small>
-          {(["Gym", "Food", "Water", "Steps"] as Page[]).map(navItem)}
-          <small>History</small>
-          {navItem("Progress")}
-        </nav>
-        <div className="sideFoot">
-          {navItem("Settings")}
-          <div className="storage">
-            {mode === "account" ? <Cloud size={15} /> : <HardDrive size={15} />}{" "}
-            {mode === "account"
-              ? "Private journal"
-              : mode === "local"
-                ? "On this device"
-                : "Journal storage"}
-          </div>
-        </div>
-      </aside>
       {menu && (
-        <button
-          className="scrim"
-          aria-label="Close menu"
-          onClick={() => setMenu(false)}
-        />
-      )}
-      <div className="main" inert={menu}>
-        <header className="topbar">
-          <div className="crumb">
-            <span className="phoneBrand">
-              <Wordmark />
-            </span>
-            <span className="crumbPrefix">My journal</span>
-          </div>
-          <div className="topActions">
+        <Modal title="Menu" onClose={() => setMenu(false)}>
+          <nav className="journalMenu" aria-label="All sections">
+            {(["Checklist", "Habits", "Water", "Steps"] as Page[]).map(navItem)}
+            <a href="#Gym/Supplements" onClick={() => setMenu(false)}>
+              Supplements
+            </a>
+            {navItem("Settings")}
+            <a href="#Welcome" onClick={() => setMenu(false)}>
+              About this journal
+            </a>
+            <a href="/readme.html">How to use UPA</a>
+          </nav>
+          <div className="menuAccount">
             <AccountLink mode={mode} email={email} />
             <ThemeSwitch />
-            <button
-              className="primary"
-              aria-label="Add entry"
-              onClick={() => setDialog({ type: "quick" })}
-            >
-              <Plus size={16} />
-              <span className="quickAddText">Add entry</span>
-            </button>
           </div>
+        </Modal>
+      )}
+      <div className="main">
+        <header className="journalMast">
+          <Wordmark />
+          <button
+            type="button"
+            className="menuTrigger"
+            aria-haspopup="dialog"
+            aria-expanded={menu}
+            onClick={() => setMenu(true)}
+          >
+            <span className="menuLines" aria-hidden="true" />
+            Menu
+          </button>
         </header>
         <main id="journal-main" tabIndex={-1}>
-          <div className="pageHead">
-            <div>
-              {!["Settings", "Progress"].includes(page) && (
-                <div className="dateLine">
-                  {asDate(day).toLocaleDateString(undefined, {
-                    weekday: "long",
-                    day: "numeric",
-                    month: "long",
-                    year: "numeric",
-                  })}
-                </div>
-              )}
-              <h1>
-                {page === "Today" && day !== today
-                  ? "Day log"
-                  : pageNames[page]}
+          <div className="journalHeading">
+            {page === "Today" ? (
+              <h1 className="calendarTitle" aria-label={label(day, true)}>
+                <span className="dayNumber">{asDate(day).getDate()}</span>
+                <span className="dayWords">
+                  <strong>
+                    {asDate(day).toLocaleDateString(undefined, {
+                      month: "long",
+                    })}
+                  </strong>
+                  <small>
+                    {asDate(day).toLocaleDateString(undefined, {
+                      weekday: "long",
+                    })}
+                  </small>
+                </span>
               </h1>
-            </div>
+            ) : (
+              <h1>{pageNames[page]}</h1>
+            )}
             {!["Settings", "Progress"].includes(page) && (
-              <div className="dateControls">
-                {day !== today && (
-                  <button onClick={() => setDay(today)}>Back to today</button>
-                )}
-                {dateInput}
-              </div>
+              <label className="changeDate">
+                {page === "Today"
+                  ? "Calendar"
+                  : asDate(day).toLocaleDateString(undefined, {
+                      month: "short",
+                      day: "numeric",
+                    })}
+                <CalendarDays size={16} aria-hidden="true" />
+                <input
+                  type="date"
+                  aria-label="Selected date"
+                  value={day}
+                  onChange={(e) => e.target.value && setDay(e.target.value)}
+                />
+              </label>
             )}
           </div>
+          {day !== today && !["Settings", "Progress"].includes(page) && (
+            <button className="backToDay" onClick={() => setDay(today)}>
+              Back to today
+            </button>
+          )}
           {error && (
             <div className="notice" role="alert">
               {error} <button onClick={load}>Reload records</button>
@@ -838,170 +764,109 @@ export default function App() {
           ) : mode === "error" ? null : (
             <div inert={busy}>
               {page === "Today" && (
-                <>
-                  <div className="todayLayout">
-                    {dateBand}
-                    <div className="todayFocus">
-                      <div className="firstList">{checklist(false)}</div>
-                      <div className="dailyStats" aria-label="Daily totals">
-                        <button onClick={() => nav("Checklist")}>
-                          <span>Checklist</span>
-                          <b>
-                            {finished}
-                            <small> / {tasks.length + habits.length}</small>
-                          </b>
-                        </button>
-                        <button onClick={() => nav("Gym")}>
-                          <span>Workouts</span>
-                          <b>
-                            {work.filter((w) => w.status === "complete").length}
-                          </b>
-                        </button>
-                        <button onClick={() => nav("Water")}>
-                          <span>Water</span>
-                          <b>
-                            {waterTotal(j, day).toLocaleString()}
-                            <small> mL</small>
-                          </b>
-                        </button>
-                        <button
-                          aria-label="Open step tracker"
-                          onClick={() => nav("Steps")}
-                        >
-                          <span>Steps</span>
-                          <b>
-                            {tracker.running
-                              ? "Counting"
-                              : (j.walks ?? [])
-                                  .filter((w) => w.date === day)
-                                  .reduce((n, w) => n + w.count, 0)
-                                  .toLocaleString()}
-                          </b>
-                        </button>
-                      </div>
+                <div className="dayPage">
+                  {dateBand}
+                  <section className="dayTasks" aria-labelledby="dayTasksTitle">
+                    <div className="noteHead">
+                      <h2 id="dayTasksTitle">Checklist</h2>
+                      <a href="#Checklist">All tasks</a>
                     </div>
-                    <div className="dashboardGrid">
-                      <div className="stack">
-                        <section className="logPanel waterQuick">
-                          <h2>
-                            <Droplets size={19} />
-                            Water
-                          </h2>
-                          <p>
-                            {waterTotal(j, day).toLocaleString()} mL logged for
-                            this date.
-                          </p>
-                          <div className="logButtons">
-                            <button
-                              disabled={day > today}
-                              onClick={() => logGlass(day)}
-                            >
-                              Add 250 mL
-                            </button>
-                            <button
-                              className="textBtn"
-                              onClick={() => nav("Water")}
-                            >
-                              Log & reminders
-                            </button>
-                          </div>
-                        </section>
-                        <SupplementList
-                          compact
-                          j={j}
-                          day={day}
-                          save={commit}
-                          onOpen={openSupplements}
-                        />
-                      </div>
-                      <div className="stack">
-                        <Panel
-                          title="Workouts"
-                          action={
-                            <button className="textBtn" onClick={startWorkout}>
-                              <Plus size={15} />
-                              Workout
-                            </button>
-                          }
-                        >
-                          {work.length ? (
-                            work.map(sessionRow)
-                          ) : (
-                            <>
-                              <p className="emptyLine">No workout scheduled.</p>
-                              {sessions.find(
-                                (w) => w.status === "complete" && w.date <= day,
-                              ) && (
-                                <>
-                                  <small>Last completed session</small>
-                                  {sessionRow(
-                                    sessions.find(
-                                      (w) =>
-                                        w.status === "complete" &&
-                                        w.date <= day,
-                                    )!,
-                                  )}
-                                </>
-                              )}
-                              <button
-                                className="textBtn"
-                                onClick={startWorkout}
-                              >
-                                Start workout
-                              </button>
-                            </>
-                          )}
-                        </Panel>
-                        <Panel
-                          title="Meals"
-                          action={
-                            <button
-                              className="textBtn"
-                              onClick={() => addMeal()}
-                            >
-                              <Plus size={15} />
-                              Meal
-                            </button>
-                          }
-                        >
-                          {meals.length ? (
-                            <>
-                              {meals.map(mealRow)}
-                              <small>
-                                Logged food only
-                                {j.prefs.calories
-                                  ? " · " + foodTotal(meals)
-                                  : ""}
-                              </small>
-                            </>
-                          ) : (
-                            <p className="emptyLine">
-                              No meals logged for this day.
-                            </p>
-                          )}
-                          <button
-                            className="textBtn"
-                            onClick={() => addMeal(true)}
-                          >
-                            <Camera size={15} />
-                            Upload food photo
-                          </button>
-                        </Panel>
-                      </div>
+                    {taskCount > 0 && (
+                      <p className="taskCount">
+                        {finished} of {taskCount} complete
+                      </p>
+                    )}
+                    <div className="checklistRows">
+                      {tasks.map((t) => taskRow(t, day))}
+                      {habits.map((h) => habitRow(h, day))}
                     </div>
-                    <Heatmap
-                      key={day.slice(0, 4)}
-                      j={j}
-                      day={day}
-                      mode="Master"
-                      compact
-                      openDay={openDay}
-                    />
-                    <button className="textBtn" onClick={() => nav("Progress")}>
-                      View all heatmaps
-                    </button>
+                    <form className="taskComposer" onSubmit={addDayTask}>
+                      <label className="sr" htmlFor="inline-task">
+                        New task
+                      </label>
+                      <input
+                        id="inline-task"
+                        type="text"
+                        placeholder="Add a task…"
+                        value={taskName}
+                        autoComplete="off"
+                        enterKeyHint="done"
+                        onChange={(e) => setTaskName(e.target.value)}
+                      />
+                      <button type="submit" disabled={busy || !taskName.trim()}>
+                        Add
+                      </button>
+                    </form>
+                  </section>
+                  <section className="todayLog" aria-labelledby="todayLogTitle">
+                    <div className="noteHead">
+                      <h2 id="todayLogTitle">Daily log</h2>
+                    </div>
+                    <div className="logLine">
+                      <a href="#Gym">
+                        <strong>Workout</strong>
+                        <small>
+                          {draft
+                            ? draft.name || "Workout in progress"
+                            : work.length
+                              ? work.map((w) => w.name).join(", ")
+                              : "Sets, reps and weights"}
+                        </small>
+                      </a>
+                      <button
+                        onClick={() =>
+                          draft
+                            ? setDialog({ type: "workout", item: draft })
+                            : startWorkout()
+                        }
+                      >
+                        {draft ? "Resume" : "Log workout"}
+                      </button>
+                    </div>
+                    <div className="logLine">
+                      <a href="#Food">
+                        <strong>Meals</strong>
+                        <small>
+                          {meals.length
+                            ? j.prefs.calories
+                              ? foodTotal(meals)
+                              : meals.map((m) => m.type).join(", ")
+                            : "Food and portions"}
+                        </small>
+                      </a>
+                      <button onClick={() => addMeal()}>Log meal</button>
+                    </div>
+                    <div className="logLine">
+                      <a href="#Water">
+                        <strong>Water</strong>
+                        <small>{waterTotal(j, day).toLocaleString()} mL</small>
+                      </a>
+                      <button
+                        disabled={day > today}
+                        onClick={() => logGlass(day)}
+                      >
+                        Add 250 mL
+                      </button>
+                    </div>
+                    <div className="logLine">
+                      <a href="#Steps">
+                        <strong>Steps</strong>
+                        <small>
+                          {tracker.running
+                            ? "Walk in progress"
+                            : steps.toLocaleString() + " steps"}
+                        </small>
+                      </a>
+                      <a className="logAction" href="#Steps">
+                        Open tracker
+                      </a>
+                    </div>
+                  </section>
+                  <div className="dayLinks">
+                    <a href="#Gym/Supplements">Supplement checklist</a>
+                    <a href="#Progress">View heatmaps</a>
                   </div>
-                </>
+                </div>
               )}
               {page === "Checklist" && (
                 <>
@@ -1019,7 +884,7 @@ export default function App() {
                       )}
                     </select>
                   </div>
-                  {checklist(true)}
+                  {checklist()}
                   <Heatmap j={j} day={day} mode="Tasks" openDay={openDay} />
                 </>
               )}
@@ -1692,21 +1557,8 @@ export default function App() {
           )}
         </main>
       </div>
-      <nav className="bottomNav" aria-label="Quick navigation" inert={menu}>
+      <nav className="journalTabs" aria-label="Quick navigation">
         {phonePages.map(navItem)}
-        <button
-          ref={menuTrigger}
-          type="button"
-          className={
-            "navItem moreNav " + (!phonePages.includes(page) ? "active" : "")
-          }
-          aria-controls="journal-navigation"
-          aria-expanded={menu}
-          aria-haspopup="dialog"
-          onClick={() => setMenu(true)}
-        >
-          More
-        </button>
       </nav>
       {reminder.alarm.enabled && reminder.alarm.due && (
         <section
@@ -1732,22 +1584,19 @@ export default function App() {
       )}
       {msg && (
         <div className="toast" role="status">
-          <Check size={15} />
           {msg}
         </div>
       )}
       {dialog && (
         <Modal
           title={
-            dialog.type === "quick"
-              ? "Add an entry"
-              : dialog.type === "day"
-                ? label(dialog.date, true)
-                : dialog.type === "meal"
-                  ? "Log meal"
-                  : dialog.type === "workout"
-                    ? "Workout session"
-                    : (dialog.item ? "Edit " : "Add ") + dialog.type
+            dialog.type === "day"
+              ? label(dialog.date, true)
+              : dialog.type === "meal"
+                ? "Log meal"
+                : dialog.type === "workout"
+                  ? "Workout session"
+                  : (dialog.item ? "Edit " : "Add ") + dialog.type
           }
           onClose={() => setDialog(null)}
         >
@@ -1757,24 +1606,6 @@ export default function App() {
             </div>
           )}
           <div inert={busy}>
-            {dialog.type === "quick" && (
-              <div className="quickMenu">
-                {(
-                  [
-                    ["Add a task", () => setDialog({ type: "task" })],
-                    ["Add a habit", () => setDialog({ type: "habit" })],
-                    ["Log a workout", startWorkout],
-                    ["Log a meal", () => addMeal()],
-                    ["Log water", () => nav("Water")],
-                    ["Check supplements", openSupplements],
-                  ] as const
-                ).map(([name, action]) => (
-                  <button key={name} onClick={action}>
-                    {name}
-                  </button>
-                ))}
-              </div>
-            )}
             {(dialog.type === "task" || dialog.type === "habit") && (
               <PlannerForm
                 kind={dialog.type}

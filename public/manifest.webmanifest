@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "UPA Daily Journal",
+  "short_name": "UPA",
+  "description": "Your daily plans, workouts, meals and activity journal.",
+  "start_url": "/#Today",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffda32",
+  "icons": [
+    {
+      "src": "/icons/journal-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/journal-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

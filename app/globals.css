@@ -820,12 +820,12 @@ summary {
 [role="alert"] {
   color: var(--danger);
 }
-@media (min-width: 1500px) {
+@container journal (min-width: 1500px) {
   .shell {
     grid-template-columns: 235px 1fr;
   }
 }
-@media (max-width: 1000px) {
+@container journal (max-width: 1000px) {
   .shell {
     grid-template-columns: 170px minmax(0, 1fr);
   }
@@ -846,7 +846,7 @@ summary {
     gap: 6px;
   }
 }
-@media (max-width: 760px) {
+@container journal (max-width: 760px) {
   .shell {
     display: block;
   }
@@ -1200,7 +1200,7 @@ button:active:not(:disabled) {
 .entryName {
   line-height: 1.45;
 }
-@media (max-width: 760px) {
+@container journal (max-width: 760px) {
   .bottomNav {
     background: var(--white);
   }
@@ -1378,7 +1378,7 @@ dialog fieldset {
 .setRow select {
   min-width: 0;
 }
-@media (max-width: 390px) {
+@container journal (max-width: 390px) {
   main {
     padding-inline: 12px;
   }
@@ -1390,7 +1390,7 @@ dialog fieldset {
     background-position: right 4px center;
   }
 }
-@media (max-width: 760px) {
+@container journal (max-width: 760px) {
   .dateInput > svg {
     display: none;
   }

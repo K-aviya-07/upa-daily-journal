@@ -332,7 +332,7 @@ aside .upaMark {
 .mealEstimate small {
   flex-basis: 100%;
 }
-@media (max-width: 760px) {
+@container journal (max-width: 760px) {
   .todayLayout > .walkShortcut {
     order: 0;
   }
