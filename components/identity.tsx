@@ -80,7 +80,7 @@ export function Logomark({ animated = false }: { animated?: boolean }) {
 export function Wordmark({ home = false }: { home?: boolean }) {
   return (
     <a
-      href="/#Today"
+      href="/#Welcome"
       className={"wordmark" + (home ? " coverWordmark" : "")}
       aria-label="UPA home"
     >

@@ -83,7 +83,7 @@ export function Welcome({
         </nav>
       </main>
       <footer className="frontFoot">
-        <span>UPA · Personal journal</span>
+        <span>UPA, a personal journal</span>
         <a href="/readme.html">How the journal works</a>
       </footer>
     </div>

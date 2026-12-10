@@ -128,7 +128,7 @@ export function FoodLookup({
               >
                 <option value="local">On this device</option>
                 <option value="cloud">
-                  OpenAI · sends photo to the service
+                  OpenAI (sends the photo to OpenAI’s servers)
                 </option>
               </select>
             </label>

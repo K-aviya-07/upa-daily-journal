@@ -250,7 +250,7 @@ export function SupplementList({
                   .filter((s) => s.retired)
                   .map((s) => (
                     <li key={s.id}>
-                      {s.name} · {s.taken.length} logged{" "}
+                      {s.name}, {s.taken.length} logged{" "}
                       {s.taken.length === 1 ? "day" : "days"}
                     </li>
                   ))}

@@ -38,8 +38,19 @@ export function Heatmap({
   const [year, setYear] = useState(Number(day.slice(0, 4))),
     [focus, setFocus] = useState(day),
     grid = useRef<HTMLDivElement>(null);
-  const [view, setView] = useState<"year" | "month">("month");
+  const [view, setView] = useState<"year" | "month">(() =>
+    typeof window !== "undefined" &&
+    window.matchMedia("(max-width:760px)").matches
+      ? "month"
+      : "year",
+  );
   const [month, setMonth] = useState(Number(day.slice(5, 7)) - 1);
+  useEffect(() => {
+    const m = window.matchMedia("(max-width:760px)");
+    const resize = () => setView(m.matches ? "month" : "year");
+    m.addEventListener("change", resize);
+    return () => m.removeEventListener("change", resize);
+  }, []);
   useEffect(() => {
     setYear(Number(day.slice(0, 4)));
     setMonth(Number(day.slice(5, 7)) - 1);
@@ -274,7 +285,7 @@ export function Heatmap({
                           gridColumn: Math.floor((offset + i) / 7) + 1,
                         }}
                         aria-label={label(d) + ", " + s.status}
-                        title={label(d) + " · " + s.status}
+                        title={label(d) + ", " + s.status}
                         tabIndex={
                           d === (focus.startsWith(year + "-") ? focus : days[0])
                             ? 0
@@ -303,7 +314,7 @@ export function Heatmap({
             </span>
             {inspected && inspected.startsWith(String(year)) && (
               <span className="mapReadout">
-                {label(inspected)} · {state(inspected).status}
+                {label(inspected)}, {state(inspected).status}
               </span>
             )}
             <div className="legend">
@@ -333,8 +344,8 @@ export function Heatmap({
           </div>
           {habit && (
             <small>
-              Outlined = future · dot = missed · horizontal mark = paused · open
-              cell = unscheduled. Select a date for its status.
+              Outlined means future, a dot means missed, a dash means paused, and an
+              open cell means not scheduled. Select a date for its status.
             </small>
           )}
           {compact && (

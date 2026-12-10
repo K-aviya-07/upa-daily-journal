@@ -36,16 +36,8 @@ export function Modal({
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     const el = ref.current;
-    const trigger = document.activeElement;
-    const previous = document.body.style.overflow;
     el?.showModal();
-    document.body.style.overflow = "hidden";
-    return () => {
-      el?.close();
-      document.body.style.overflow = previous;
-      if (trigger instanceof HTMLElement && trigger.isConnected)
-        trigger.focus({ preventScroll: true });
-    };
+    return () => el?.close();
   }, []);
   return (
     <dialog
