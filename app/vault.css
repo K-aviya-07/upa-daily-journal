@@ -1,0 +1,94 @@
+.vaultPage {
+  flex: 1;
+  width: min(30rem, calc(100% - 32px));
+  padding: 24px 0 48px;
+}
+.vaultSheet h1 {
+  font: 700 clamp(1.8rem, 7vw, 2.4rem) / 1.1 var(--display);
+  letter-spacing: -0.03em;
+  margin: 0 0 14px;
+}
+.vaultSheet form,
+.vaultSheet {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.vaultSheet p {
+  margin: 0;
+  color: var(--sub);
+  line-height: 1.5;
+}
+.vaultSheet .vaultNote {
+  font-size: 0.9rem;
+}
+.vaultSheet input[type="password"],
+.vaultSheet input[type="text"] {
+  min-height: 48px;
+  font-size: 16px; /* stops iOS zooming into the field */
+}
+.recoveryKey {
+  display: block;
+  padding: 14px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font: 600 1.05rem / 1.7 ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.04em;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+.keyInput {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  letter-spacing: 0.04em;
+}
+.vaultCheck {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: 44px;
+}
+.vaultError {
+  color: var(--danger) !important;
+  font-weight: 600;
+}
+.vaultSheet button {
+  min-height: 48px;
+}
+
+/* Phone-only: pointer-and-hover screens (laptops, desktops) get a short note instead of the app. */
+.desktopGate {
+  display: none;
+}
+@media (min-width: 820px) and (hover: hover) and (pointer: fine) {
+  body > :not(.desktopGate):not(script):not(next-route-announcer) {
+    display: none !important;
+  }
+  .desktopGate {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-height: 100vh;
+    width: min(26rem, calc(100% - 48px));
+    margin: 0 auto;
+    color: var(--ink);
+  }
+  .desktopGate h1 {
+    font: 700 2rem / 1.15 var(--display);
+    letter-spacing: -0.03em;
+    margin: 0;
+  }
+  .desktopGate p {
+    margin: 0;
+    color: var(--sub);
+    line-height: 1.55;
+  }
+  .desktopGate .desktopMark {
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    border-left: 7px solid var(--marker);
+    padding-left: 10px;
+    width: fit-content;
+  }
+}

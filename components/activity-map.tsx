@@ -285,7 +285,7 @@ export function Heatmap({
                           gridColumn: Math.floor((offset + i) / 7) + 1,
                         }}
                         aria-label={label(d) + ", " + s.status}
-                        title={label(d) + " · " + s.status}
+                        title={label(d) + ", " + s.status}
                         tabIndex={
                           d === (focus.startsWith(year + "-") ? focus : days[0])
                             ? 0
@@ -314,7 +314,7 @@ export function Heatmap({
             </span>
             {inspected && inspected.startsWith(String(year)) && (
               <span className="mapReadout">
-                {label(inspected)} · {state(inspected).status}
+                {label(inspected)}, {state(inspected).status}
               </span>
             )}
             <div className="legend">
@@ -344,8 +344,8 @@ export function Heatmap({
           </div>
           {habit && (
             <small>
-              Outlined = future · dot = missed · horizontal mark = paused · open
-              cell = unscheduled. Select a date for its status.
+              Outlined means future, a dot means missed, a dash means paused, and an
+              open cell means not scheduled. Select a date for its status.
             </small>
           )}
           {compact && (

@@ -1,14 +1,16 @@
 import { env } from "cloudflare:workers";
-import { blank } from "@/lib/journal";
 import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { isEnvelope } from "@/lib/vault";
+import { sameOrigin } from "@/lib/request-guard";
+
 export const dynamic = "force-dynamic";
+
+const MAX_BYTES = 4_000_000;
+const NO_STORE = { "Cache-Control": "private, no-store" };
+
 export async function GET() {
   const user = await getChatGPTUser();
-  if (!user)
-    return Response.json(
-      { mode: "local" },
-      { headers: { "Cache-Control": "no-store" } },
-    );
+  if (!user) return Response.json({ mode: "local" }, { headers: NO_STORE });
   if (!env.DB)
     return Response.json(
       { error: "Journal database unavailable." },
@@ -19,35 +21,54 @@ export async function GET() {
   )
     .bind(user.userId)
     .first<{ document: string; revision: number }>();
+  let stored: unknown = null;
+  try {
+    stored = row ? JSON.parse(row.document) : null;
+  } catch {
+    return Response.json({ error: "Stored journal is unreadable." }, { status: 500 });
+  }
+  // The server never decrypts. A plaintext document can only be an older
+  // journal saved before encryption existed; the browser encrypts it on first unlock.
   return Response.json(
     {
       mode: "account",
       email: user.email,
       revision: row?.revision ?? 0,
-      journal: row ? JSON.parse(row.document) : blank(),
+      ...(isEnvelope(stored)
+        ? { envelope: stored }
+        : stored
+          ? { legacy: stored }
+          : {}),
     },
-    { headers: { "Cache-Control": "private, no-store" } },
+    { headers: NO_STORE },
   );
 }
+
 export async function PUT(req: Request) {
+  if (!sameOrigin(req)) return new Response(null, { status: 403 });
   const user = await getChatGPTUser();
   if (!user || !env.DB) return new Response(null, { status: 403 });
+  if (!(req.headers.get("content-type") ?? "").startsWith("application/json"))
+    return new Response(null, { status: 415 });
+  if (Number(req.headers.get("content-length") ?? 0) > MAX_BYTES)
+    return new Response(null, { status: 413 });
   const raw = await req.text();
-  if (raw.length > 4000000) return new Response(null, { status: 413 });
-  const { revision, journal } = JSON.parse(raw);
+  if (raw.length > MAX_BYTES) return new Response(null, { status: 413 });
+  let body: { revision?: unknown; envelope?: unknown };
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    return new Response(null, { status: 400 });
+  }
+  const { revision, envelope } = body;
   if (
+    typeof revision !== "number" ||
     !Number.isSafeInteger(revision) ||
     revision < 0 ||
-    !journal ||
-    typeof journal !== "object" ||
-    !Object.keys(blank()).every(
-      (k) => k === "water" || k === "supplements" || k in journal,
-    ) ||
-    (journal.water !== undefined && !Array.isArray(journal.water)) ||
-    (journal.supplements !== undefined && !Array.isArray(journal.supplements))
+    !isEnvelope(envelope)
   )
     return new Response(null, { status: 400 });
-  const document = JSON.stringify(journal);
+  const document = JSON.stringify(envelope);
   const result =
     revision === 0
       ? await env.DB.prepare(
@@ -62,6 +83,6 @@ export async function PUT(req: Request) {
           .run();
   return Response.json(
     { revision: revision + 1 },
-    { status: result.meta.changes === 1 ? 200 : 409 },
+    { status: result.meta.changes === 1 ? 200 : 409, headers: NO_STORE },
   );
 }

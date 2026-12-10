@@ -202,9 +202,9 @@ export function ReminderSettings({ reminder }: { reminder: WaterReminder }) {
       </form>
       <p className="alarmState" role="status">
         {alarm.enabled
-          ? "On · every " +
+          ? "On, every " +
             alarm.minutes +
-            " min · next at " +
+            " min, next at " +
             new Date(alarm.next).toLocaleTimeString(undefined, {
               hour: "numeric",
               minute: "2-digit",

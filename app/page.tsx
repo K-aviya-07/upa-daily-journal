@@ -3,10 +3,8 @@ import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import {
   Droplets,
   Bell,
-  Repeat2,
   Plus,
   CalendarDays,
-  Check,
   Camera,
   ChevronRight,
   Cloud,
@@ -60,6 +58,7 @@ import {
   ReminderSettings,
 } from "@/components/water-reminder";
 import { JournalLoading } from "@/components/journal-loading";
+import { VaultGate } from "@/components/vault-gate";
 const pages = [
   "Today",
   "Checklist",
@@ -128,8 +127,31 @@ function Quick({
     </button>
   );
 }
+function Tick() {
+  return (
+    <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M2.5 8.6l3.6 3.4 7.4-8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+}
 export default function App() {
-  const { j, mode, email, busy, error, commit, load } = useJournal();
+  const {
+    j,
+    mode,
+    email,
+    busy,
+    error,
+    commit,
+    load,
+    vaultState,
+    recoveryKey,
+    vaultError,
+    hasLegacy,
+    setup,
+    finishSetup,
+    unlock,
+    recover,
+  } = useJournal();
   const [page, setPage] = useState<Page>("Today"),
     [day, setDay] = useState(""),
     [dialog, setDialog] = useState<Dialog>(null),
@@ -144,7 +166,9 @@ export default function App() {
   const tracker = useWalking();
   const [welcome, setWelcome] = useState<boolean | null>(null);
   const reminder = useWaterReminder(
-    welcome === false && (mode === "local" || mode === "account"),
+    welcome === false &&
+      vaultState === "open" &&
+      (mode === "local" || mode === "account"),
   );
   const [gymSupplements, setGymSupplements] = useState(false);
   const today = dateKey();
@@ -249,6 +273,22 @@ export default function App() {
       />
     );
   if (!day) return <JournalLoading />;
+  if (
+    (mode === "local" || mode === "account") &&
+    (vaultState === "setup" || vaultState === "locked")
+  )
+    return (
+      <VaultGate
+        state={vaultState}
+        recoveryKey={recoveryKey}
+        error={vaultError}
+        hasLegacy={hasLegacy}
+        onSetup={setup}
+        onFinish={finishSetup}
+        onUnlock={unlock}
+        onRecover={recover}
+      />
+    );
   const dayEvents = events.get(day),
     tasks = j.tasks.filter((t) => scheduled(t.schedule, t.date, day)),
     habits = j.habits.filter((h) => habitDue(h, day)),
@@ -397,7 +437,7 @@ export default function App() {
                 : "",
             ]
               .filter(Boolean)
-              .join(" · ")}
+              .join(", ")}
           </small>
           {t.subtasks.map((s, i) => {
             const key = [t.id, d, i, s].join("/");
@@ -512,7 +552,7 @@ export default function App() {
           <details className="recordSets">
             <summary>
               {w.exercises.length}{" "}
-              {w.exercises.length === 1 ? "exercise" : "exercises"} · {setCount}{" "}
+              {w.exercises.length === 1 ? "exercise" : "exercises"}, {setCount}{" "}
               {setCount === 1 ? "set" : "sets"}
             </summary>
             {w.exercises.map((exercise, i) => (
@@ -970,7 +1010,7 @@ export default function App() {
                               <small>
                                 Logged food only
                                 {j.prefs.calories
-                                  ? " · " + foodTotal(meals)
+                                  ? ", " + foodTotal(meals)
                                   : ""}
                               </small>
                             </>
@@ -1033,11 +1073,10 @@ export default function App() {
                     </Quick>
                   </div>
                   {!j.habits.length && (
-                    <div className="empty">
-                      <Repeat2 />
-                      <strong>No habits scheduled yet</strong>
-                      <span>Create a habit to start its yearly record.</span>
-                    </div>
+                    <p className="empty">
+                      Add a habit under Menu, Habits. Its yearly record
+                      appears here.
+                    </p>
                   )}
                   {j.habits
                     .filter((h) => matches(h.name))
@@ -1294,7 +1333,7 @@ export default function App() {
                         return (
                           record && (
                             <p key={name} className="previous">
-                              {name} · Heaviest working set {record.s.weight}{" "}
+                              {name}, Heaviest working set {record.s.weight}{" "}
                               {record.w.unit} × {record.s.reps} reps ·{" "}
                               {label(record.w.date)}
                             </p>
@@ -1309,7 +1348,7 @@ export default function App() {
                             .map((e, i) => (
                               <div className="historyRow" key={w.id + i}>
                                 <strong>
-                                  {e.name} · {label(w.date)}
+                                  {e.name}, {label(w.date)}
                                 </strong>
                                 <small>
                                   {e.sets
@@ -1440,7 +1479,7 @@ export default function App() {
                         ))}
                         {j.habits.map((h) => (
                           <option key={h.id} value={h.id}>
-                            Habit · {h.name}
+                            Habit, {h.name}
                           </option>
                         ))}
                         <optgroup label="Tasks">
@@ -1732,7 +1771,7 @@ export default function App() {
       )}
       {msg && (
         <div className="toast" role="status">
-          <Check size={15} />
+          <Tick />
           {msg}
         </div>
       )}

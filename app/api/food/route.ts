@@ -1,15 +1,18 @@
 import { env } from "cloudflare:workers";
 import { searchCatalogue } from "@/lib/food-catalogue";
 import { z } from "zod";
+import { getChatGPTUser } from "@/app/chatgpt-auth";
+import { sameOrigin } from "@/lib/request-guard";
 const cfg = env as unknown as Record<string, string | undefined>;
 const foodSchema = z.object({
   name: z.string().min(1).max(150),
   grams: z.number().positive().max(5000).nullable(),
 });
 const source = "USDA FoodData Central";
-async function lookup(q: string) {
+async function lookup(q: string, signedIn: boolean) {
   const builtIn = searchCatalogue(q);
-  if (builtIn.length || !cfg.USDA_API_KEY) return builtIn;
+  // The paid USDA key is only used for signed-in requests so strangers cannot spend it.
+  if (builtIn.length || !cfg.USDA_API_KEY || !signedIn) return builtIn;
   const url = new URL("https://api.nal.usda.gov/fdc/v1/foods/search");
   url.searchParams.set("api_key", cfg.USDA_API_KEY!);
   url.searchParams.set("query", q);
@@ -42,14 +45,16 @@ async function lookup(q: string) {
   });
 }
 export async function GET(req: Request) {
+  if (!sameOrigin(req)) return new Response(null, { status: 403 });
+  const signedIn = !!(await getChatGPTUser());
   const q = new URL(req.url).searchParams.get("q")?.trim().slice(0, 150);
   if (!q)
     return Response.json({
-      photo: !!cfg.OPENAI_API_KEY,
+      photo: !!cfg.OPENAI_API_KEY && signedIn,
       search: true,
     });
   try {
-    return Response.json({ items: await lookup(q) });
+    return Response.json({ items: await lookup(q, signedIn) });
   } catch {
     return Response.json(
       { error: "Food search failed. Try again or enter the food manually." },
@@ -58,6 +63,10 @@ export async function GET(req: Request) {
   }
 }
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) return new Response(null, { status: 403 });
+  // Photo analysis spends the owner's OpenAI key and sends the image to OpenAI:
+  // signed-in users only.
+  if (!(await getChatGPTUser())) return new Response(null, { status: 401 });
   if (!cfg.OPENAI_API_KEY)
     return Response.json(
       { error: "Photo analysis is unavailable." },
@@ -132,7 +141,7 @@ export async function POST(req: Request) {
       );
     const items = await Promise.all(
       foods.map(async (f) => {
-        const match = (await lookup(f.name).catch(() => []))[0];
+        const match = (await lookup(f.name, true).catch(() => []))[0];
         if (match)
           return { ...match, quantity: f.grams ? String(f.grams / 100) : "" };
         return {

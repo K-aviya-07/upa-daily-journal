@@ -35,3 +35,7 @@ On phones the bottom bar provides Today, Workouts, Meals, Heatmaps and More. Kee
 ## Reading progress
 
 The master heatmap counts distinct selected categories per date. Its number and drilldown explain the colour. An empty day stays neutral. Use comparable axes for current and previous periods and allow keyboard or touch selection of an individual date. Respect the device’s reduced-motion preference when animating a transition.
+
+## Locked journal
+
+The journal is encrypted on the device. Opening it asks for the passphrase on the same paper sheet and yellow top rule as the account page. Setup ends with a recovery key screen that cannot be skipped until the reader confirms they saved it. Error text is plain and specific: say what failed and what to do.
