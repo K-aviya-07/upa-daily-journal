@@ -1,126 +1,76 @@
 "use client";
 
-type WellnessTreeProps = {
-  score: number;
-};
-
 export default function WellnessTree({
   score,
-}: WellnessTreeProps) {
-  const level =
+}: {
+  score: number;
+}) {
+  const color =
     score >= 75
-      ? "healthy"
+      ? "#2e7d32"
       : score >= 50
-      ? "growing"
+      ? "#4caf50"
       : score >= 25
-      ? "small"
-      : "dry";
+      ? "#8bc34a"
+      : "#795548";
 
   return (
-    <div className="rounded-xl border p-4 bg-white">
-      <h2 className="font-bold text-lg mb-3">
-        Wellness Tree
-      </h2>
+    <section className="panel">
+      <h2>Wellness Tree</h2>
 
-      <div className="flex justify-center">
-        <svg width="220" height="260">
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          marginTop: "10px",
+        }}
+      >
+        <svg width="180" height="220">
           <rect
-            x="95"
-            y="140"
-            width="30"
-            height="90"
+            x="80"
+            y="120"
+            width="20"
+            height="70"
             fill="#7b4f2c"
           />
 
-          {level === "dry" && (
-            <>
-              <line
-                x1="110"
-                y1="140"
-                x2="80"
-                y2="100"
-                stroke="#7b4f2c"
-                strokeWidth="6"
-              />
-              <line
-                x1="110"
-                y1="140"
-                x2="140"
-                y2="95"
-                stroke="#7b4f2c"
-                strokeWidth="6"
-              />
-            </>
+          {score >= 25 && (
+            <circle
+              cx="90"
+              cy="100"
+              r="30"
+              fill={color}
+            />
           )}
 
-          {level === "small" && (
-            <>
-              <circle
-                cx="110"
-                cy="110"
-                r="35"
-                fill="#90ee90"
-              />
-            </>
+          {score >= 50 && (
+            <circle
+              cx="60"
+              cy="90"
+              r="25"
+              fill={color}
+            />
           )}
 
-          {level === "growing" && (
-            <>
-              <circle
-                cx="90"
-                cy="105"
-                r="30"
-                fill="#4caf50"
-              />
-              <circle
-                cx="135"
-                cy="105"
-                r="30"
-                fill="#4caf50"
-              />
-              <circle
-                cx="112"
-                cy="80"
-                r="35"
-                fill="#4caf50"
-              />
-            </>
-          )}
-
-          {level === "healthy" && (
-            <>
-              <circle
-                cx="75"
-                cy="105"
-                r="35"
-                fill="#2e7d32"
-              />
-              <circle
-                cx="145"
-                cy="105"
-                r="35"
-                fill="#2e7d32"
-              />
-              <circle
-                cx="110"
-                cy="70"
-                r="45"
-                fill="#2e7d32"
-              />
-              <circle
-                cx="110"
-                cy="120"
-                r="35"
-                fill="#388e3c"
-              />
-            </>
+          {score >= 75 && (
+            <circle
+              cx="120"
+              cy="90"
+              r="25"
+              fill={color}
+            />
           )}
         </svg>
       </div>
 
-      <p className="text-center mt-2">
-        Wellness Score: <strong>{score}</strong>
+      <p
+        style={{
+          textAlign: "center",
+          fontWeight: "bold",
+        }}
+      >
+        Wellness Score: {score}
       </p>
-    </div>
+    </section>
   );
 }
