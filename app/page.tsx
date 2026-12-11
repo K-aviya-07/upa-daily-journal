@@ -175,7 +175,7 @@ export default function App() {
   const menuPanel = useRef<HTMLElement>(null);
   const menuTrigger = useRef<HTMLButtonElement>(null);
   const tracker = useWalking();
-  const [welcome, setWelcome] = useState<boolean | null>(null);
+  const [welcome, setWelcome] = useState<boolean | null>(false);
   const reminder = useWaterReminder(
     welcome === false &&
       vaultState === "open" &&
