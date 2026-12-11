@@ -6,6 +6,10 @@ from "@/components/water-garden";
 import Achievements
 from "@/components/achievements";
 import MoodTracker from "@/components/mood-tracker";
+import MoodHistory
+from "@/components/mood-history";
+import WellnessAnalysis
+from "@/components/wellness-analysis";
 import {
   Droplets,
   Bell,
@@ -184,6 +188,22 @@ export default function App() {
     .find(m => m.date === day)
     ?.mood ?? "Neutral";
   const wellnessScore = getWellnessScore(j, day);
+  const todaySteps =
+  (j.walks ?? [])
+    .filter(w => w.date === day)
+    .reduce((n,w)=>n+w.count,0);
+
+const todayWorkouts =
+  j.workouts.filter(
+    w =>
+      w.date === day &&
+      w.status === "complete"
+  ).length;
+
+const todayHabits =
+  j.ticks.filter(
+    t => t.date === day
+  ).length;
   useEffect(() => {
     setDay(dateKey());
     function location() {
@@ -999,6 +1019,13 @@ export default function App() {
                           mood={todayMood}
                           saveMood={saveMood}
                         />
+                        <WellnessAnalysis
+                          score={wellnessScore}
+                          water={waterTotal(j, day)}
+                          steps={todaySteps}
+                          workouts={todayWorkouts}
+                          habits={todayHabits}
+                        />
                       </div>
                       <div className="stack">
                         <Panel
@@ -1596,6 +1623,44 @@ export default function App() {
                     </div>
                   </Panel>
                   <Trends j={j} day={day} openDay={openDay} />
+                  <Panel title="Mood Summary">
+                  <p>
+                   Total Mood Entries:
+                  <b>
+                   {" "}
+                   {(j.moods ?? []).length}
+                  </b>
+                  </p>
+
+                  <p>
+                  Happy Days:
+                  <b>
+                   {" "}
+                   {
+                   (j.moods ?? [])
+                    .filter(
+                    m => m.mood==="Happy"
+                    ).length
+                   }
+                  </b>
+                  </p>
+
+                  <p>
+                  Stress Days:
+                  <b>
+                   {" "}
+                   {
+                    (j.moods ?? [])
+                    .filter(
+                    m => m.mood==="Stressed"
+                    ).length
+                   }
+                 </b>
+                 </p>
+                </Panel>
+                  <MoodHistory
+                   moods={j.moods ?? []}
+                  />
                   <Panel
                     title="Activity summary"
                     action={
