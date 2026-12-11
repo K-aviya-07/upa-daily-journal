@@ -1,6 +1,8 @@
 "use client";
 import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { getWellnessScore } from "@/lib/wellness";
+import WaterGarden
+from "@/components/water-garden";
 import {
   Droplets,
   Bell,
@@ -958,6 +960,9 @@ export default function App() {
                         />
                         <WellnessTree
                           score={wellnessScore}
+                        />
+                        <WaterGarden
+                           water={waterTotal(j, day)}
                         />
                       </div>
                       <div className="stack">
