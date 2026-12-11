@@ -3,6 +3,9 @@ import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
 import { getWellnessScore } from "@/lib/wellness";
 import WaterGarden
 from "@/components/water-garden";
+import Achievements
+from "@/components/achievements";
+import MoodTracker from "@/components/mood-tracker";
 import {
   Droplets,
   Bell,
@@ -176,6 +179,10 @@ export default function App() {
   );
   const [gymSupplements, setGymSupplements] = useState(false);
   const today = dateKey();
+  const todayMood =
+  (j.moods ?? [])
+    .find(m => m.date === day)
+    ?.mood ?? "Neutral";
   const wellnessScore = getWellnessScore(j, day);
   useEffect(() => {
     setDay(dateKey());
@@ -313,6 +320,26 @@ export default function App() {
       setMsg(message);
     }
   }
+  function saveMood(mood: string) {
+  const moods = j.moods ?? [];
+  void save(
+    {
+      ...j,
+      moods: [
+        ...moods.filter(
+          m => m.date !== day
+        ),
+        {
+          id: id(),
+          date: day,
+          mood,
+        },
+      ],
+    },
+    "Mood saved",
+    false
+  );
+}
   async function logGlass(date: string) {
     if (date > dateKey()) return false;
     const now = new Date();
@@ -964,6 +991,14 @@ export default function App() {
                         <WaterGarden
                            water={waterTotal(j, day)}
                         />
+                        <Achievements
+                           score={wellnessScore}
+                           water={waterTotal(j, day)}
+                        />
+                        <MoodTracker
+                          mood={todayMood}
+                          saveMood={saveMood}
+                        />
                       </div>
                       <div className="stack">
                         <Panel
@@ -1552,6 +1587,14 @@ export default function App() {
                       )
                     }
                   />
+                  <Panel title="Wellness Score">
+                    <div className="metrics">
+                      <span>
+                        Today's Score
+                          <b>{wellnessScore}/100</b>
+                      </span>
+                    </div>
+                  </Panel>
                   <Trends j={j} day={day} openDay={openDay} />
                   <Panel
                     title="Activity summary"
@@ -1976,6 +2019,7 @@ export default function App() {
                               ? "Scheduled"
                               : "Missed"
                     : "";
+                  
                   return (
                     <section key={c}>
                       <h3>
