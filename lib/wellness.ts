@@ -1,35 +1,40 @@
-import { Journal, waterTotal } from "./journal";
+import { Journal, waterTotal } from "@/lib/journal";
 
 export function getWellnessScore(
-  journal: Journal,
+  j: Journal,
   day: string
 ) {
   let score = 0;
 
-  const water = waterTotal(journal, day);
+  const water = waterTotal(j, day);
 
   if (water >= 2000)
     score += 25;
 
   const steps =
-    (journal.walks ?? [])
+    (j.walks ?? [])
       .filter(w => w.date === day)
       .reduce((sum, w) => sum + w.count, 0);
 
   if (steps >= 8000)
     score += 25;
 
-  const workout =
-    journal.workouts.some(
+  const workoutDone =
+    j.workouts.some(
       w =>
         w.date === day &&
         w.status === "complete"
     );
 
-  if (workout)
+  if (workoutDone)
     score += 25;
 
-  if (journal.habits.length > 0)
+  const habitsDone =
+    j.ticks.filter(
+      h => h.date === day
+    ).length;
+
+  if (habitsDone >= 2)
     score += 25;
 
   return score;
