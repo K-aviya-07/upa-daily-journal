@@ -50,6 +50,7 @@ import { Wordmark, ThemeSwitch } from "@/components/identity";
 import { AccountLink } from "@/components/account-link";
 import { Welcome } from "@/components/welcome";
 import { Trends } from "@/components/trends";
+import WellnessTree from "@/components/wellness-tree";
 import { useWalking, Walking } from "@/components/walking";
 import { useJournal } from "@/components/use-journal";
 import { WaterLog, SupplementList } from "@/components/daily-care";
@@ -172,6 +173,7 @@ export default function App() {
   );
   const [gymSupplements, setGymSupplements] = useState(false);
   const today = dateKey();
+  const wellnessScore = 80;
   useEffect(() => {
     setDay(dateKey());
     function location() {
@@ -952,6 +954,9 @@ export default function App() {
                           day={day}
                           save={commit}
                           onOpen={openSupplements}
+                        />
+                        <WellnessTree
+                          score={wellnessScore}
                         />
                       </div>
                       <div className="stack">
