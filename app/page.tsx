@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useMemo, useRef, type ReactNode } from "react";
+import { getWellnessScore } from "@/lib/wellness";
 import {
   Droplets,
   Bell,
@@ -173,7 +174,7 @@ export default function App() {
   );
   const [gymSupplements, setGymSupplements] = useState(false);
   const today = dateKey();
-  const wellnessScore = 80;
+  const wellnessScore = getWellnessScore(j, day);
   useEffect(() => {
     setDay(dateKey());
     function location() {
