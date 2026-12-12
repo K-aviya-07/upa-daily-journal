@@ -88,7 +88,7 @@ const pageNames: Record<Page, string> = {
   Habits: "Habits",
   Gym: "Workouts",
   Food: "Meals",
-  Progress: "Heatmaps",
+  Progress: "Progress",
   Steps: "Steps",
   Water: "Water",
   Settings: "Settings",
