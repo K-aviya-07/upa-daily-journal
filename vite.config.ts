@@ -47,7 +47,7 @@ export default defineConfig(async ({ command }) => {
     server: {
       // Allow the current HTTPS Cloudflare Quick Tunnel during phone testing.
       allowedHosts: [
-        "weapon-newsletters-hardware-representatives.trycloudflare.com",
+        ".trycloudflare.com",
         "terminal.local",
       ],
       ...(managedLinux ? { host: "0.0.0.0" } : {}),
