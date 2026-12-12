@@ -935,45 +935,9 @@ const todayHabits =
                     {dateBand}
                     <div className="todayFocus">
                       <div className="firstList">{checklist(false)}</div>
-                      <div className="dailyStats" aria-label="Daily totals">
-                        <button onClick={() => nav("Checklist")}>
-                          <span>Checklist</span>
-                          <b>
-                            {finished}
-                            <small> / {tasks.length + habits.length}</small>
-                          </b>
-                        </button>
-                        <button onClick={() => nav("Gym")}>
-                          <span>Workouts</span>
-                          <b>
-                            {work.filter((w) => w.status === "complete").length}
-                          </b>
-                        </button>
-                        <button onClick={() => nav("Water")}>
-                          <span>Water</span>
-                          <b>
-                            {waterTotal(j, day).toLocaleString()}
-                            <small> mL</small>
-                          </b>
-                        </button>
-                        <button
-                          aria-label="Open step tracker"
-                          onClick={() => nav("Steps")}
-                        >
-                          <span>Steps</span>
-                          <b>
-                            {tracker.running
-                              ? "Counting"
-                              : (j.walks ?? [])
-                                  .filter((w) => w.date === day)
-                                  .reduce((n, w) => n + w.count, 0)
-                                  .toLocaleString()}
-                          </b>
-                        </button>
-                      </div>
-                    </div>
-                    <div className="dashboardGrid">
+                      <div className="dashboardGrid" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
                       <div className="stack">
+
                         <section className="logPanel waterQuick">
                           <h2>
                             <Droplets size={19} />
@@ -1026,8 +990,7 @@ const todayHabits =
                           workouts={todayWorkouts}
                           habits={todayHabits}
                         />
-                      </div>
-                      <div className="stack">
+                      
                         <Panel
                           title="Workouts"
                           action={
@@ -1101,6 +1064,7 @@ const todayHabits =
                           </button>
                         </Panel>
                       </div>
+                                          </div>
                     </div>
                     <Heatmap
                       key={day.slice(0, 4)}
@@ -1614,6 +1578,7 @@ const todayHabits =
                       )
                     }
                   />
+                  <Trends j={j} day={day} openDay={openDay} />
                   <Panel title="Wellness Score">
                     <div className="metrics">
                       <span>
@@ -1622,7 +1587,6 @@ const todayHabits =
                       </span>
                     </div>
                   </Panel>
-                  <Trends j={j} day={day} openDay={openDay} />
                   <Panel title="Mood Summary">
                   <p>
                    Total Mood Entries:
