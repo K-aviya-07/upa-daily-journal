@@ -1064,6 +1064,7 @@ const todayHabits =
                             Upload food photo
                           </button>
                         </Panel>
+                      </div>
                     </div>
                     <Heatmap
                       key={day.slice(0, 4)}
