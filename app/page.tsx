@@ -935,7 +935,8 @@ const todayHabits =
                     {dateBand}
                     <div className="todayFocus">
                       <div className="firstList">{checklist(false)}</div>
-                      <div className="dashboardGrid" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
+                    </div>
+                    <div className="dashboardGrid" style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
                       <div className="stack">
 
                         <section className="logPanel waterQuick">
@@ -1063,8 +1064,6 @@ const todayHabits =
                             Upload food photo
                           </button>
                         </Panel>
-                      </div>
-                                          </div>
                     </div>
                     <Heatmap
                       key={day.slice(0, 4)}
